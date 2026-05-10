@@ -1,0 +1,2335 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head manus-helper-ready="true">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MesterX Web OS - SaaS ERP Platform</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{overflow:hidden;background:#0f172a;user-select:none}
+
+/* Login Screen */
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#1e3a5f,#0f172a);display:flex;align-items:center;justify-content:center;z-index:99999}
+.login-box{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);padding:40px;border-radius:16px;border:1px solid rgba(255,255,255,.1);width:420px;text-align:center;box-shadow:0 25px 50px rgba(0,0,0,.5)}
+.login-box h1{color:#e95420;font-size:32px;margin-bottom:10px}
+.login-box h2{color:#fff;font-size:18px;margin-bottom:30px;font-weight:400}
+.login-box input{width:100%;padding:14px;margin-bottom:15px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;font-size:15px;outline:none}
+.login-box input::placeholder{color:rgba(255,255,255,.5)}
+.login-box select{width:100%;padding:14px;margin-bottom:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;font-size:15px;outline:none;cursor:pointer}
+.login-box select option{background:#1e3a5f}
+.login-box button{width:100%;padding:14px;background:#e95420;color:#fff;border:none;border-radius:10px;font-size:16px;cursor:pointer;transition:all .3s}
+.login-box button:hover{background:#c74315;transform:translateY(-2px)}
+.login-box .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.plan-card{padding:15px;border-radius:10px;border:2px solid transparent;cursor:pointer;transition:all .3s;color:#fff}
+.plan-card:hover{border-color:#e95420}
+.plan-card.active{border-color:#e95420;background:rgba(233,84,32,.2)}
+.plan-card.starter{background:rgba(76,175,80,.1)}
+.plan-card.business{background:rgba(33,150,243,.1)}
+.plan-card.pro{background:rgba(255,193,7,.1)}
+.plan-card h3{font-size:14px;margin-bottom:5px}
+.plan-card .price{font-size:18px;font-weight:bold;color:#e95420}
+
+/* Desktop */
+#desktop{width:100vw;height:100vh;background:linear-gradient(135deg,#0f172a,#1e3a5f,#0f3460);position:relative;overflow:hidden;display:none}
+.desktop-icon{position:absolute;width:85px;text-align:center;cursor:pointer;transition:transform .2s;color:#fff}
+.desktop-icon:hover{transform:scale(1.1)}
+.desktop-icon .icon{font-size:42px;margin-bottom:5px}
+.desktop-icon .label{font-size:12px;text-shadow:1px 1px 3px rgba(0,0,0,.8);word-wrap:break-word}
+
+/* Taskbar */
+#taskbar{position:fixed;bottom:0;left:0;right:0;height:50px;background:rgba(15,23,42,.95);backdrop-filter:blur(15px);display:flex;align-items:center;padding:0 15px;z-index:9999;border-top:1px solid rgba(255,255,255,.1)}
+#start-btn{width:42px;height:42px;background:#e95420;border:none;border-radius:10px;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-left:12px;transition:all .3s}
+#start-btn:hover{background:#c74315;transform:scale(1.05)}
+.taskbar-apps{display:flex;gap:6px;flex:1;overflow-x:auto;padding:0 10px}
+.taskbar-item{padding:8px 16px;background:rgba(255,255,255,.08);color:#fff;border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:all .2s;border:1px solid transparent}
+.taskbar-item:hover{background:rgba(255,255,255,.15)}
+.taskbar-item.active{background:rgba(233,84,32,.25);border-color:#e95420}
+#clock{color:#fff;font-size:14px;padding:0 15px;font-family:monospace}
+#tenant-badge{color:#e95420;font-size:12px;padding:0 15px;border-left:1px solid rgba(255,255,255,.2)}
+
+/* Start Menu */
+#start-menu{position:fixed;bottom:58px;right:15px;width:420px;height:520px;background:rgba(15,23,42,.98);backdrop-filter:blur(25px);border-radius:16px;border:1px solid rgba(255,255,255,.15);display:none;flex-direction:column;z-index:10000;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#start-menu.show{display:flex}
+.start-header{padding:20px;color:#fff;font-size:20px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center}
+.start-header span{color:#e95420;font-size:12px}
+.start-search{padding:12px 20px}
+.start-search input{width:100%;padding:12px;border-radius:25px;border:none;background:rgba(255,255,255,.1);color:#fff;outline:none;font-size:14px}
+.start-apps{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.start-app{display:flex;flex-direction:column;align-items:center;padding:12px;border-radius:10px;cursor:pointer;color:#fff;font-size:12px;text-align:center;transition:all .2s;border:1px solid transparent}
+.start-app:hover{background:rgba(255,255,255,.1);border-color:rgba(233,84,32,.5)}
+.start-app.disabled{opacity:.3;cursor:not-allowed;position:relative}
+.start-app.disabled::after{content:"🔒";position:absolute;top:5px;right:5px;font-size:14px}
+.start-app .s-icon{font-size:30px;margin-bottom:6px}
+.start-app .s-phase{font-size:10px;color:#e95420;margin-top:2px}
+
+/* Phase Badge */
+.phase-badge{position:fixed;top:15px;left:15px;background:rgba(233,84,32,.9);color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;z-index:9998}
+
+/* Windows */
+.window{position:absolute;background:#1e293b;border-radius:12px;box-shadow:0 15px 50px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1);min-width:320px;min-height:220px;display:flex;flex-direction:column;overflow:hidden}
+.window-header{height:40px;background:linear-gradient(90deg,#1e293b,#0f172a);display:flex;align-items:center;padding:0 12px;cursor:move;border-bottom:1px solid rgba(255,255,255,.1)}
+.window-title{flex:1;color:#fff;font-size:13px;font-weight:600;margin-right:10px}
+.window-controls{display:flex;gap:8px}
+.win-btn{width:14px;height:14px;border-radius:50%;border:none;cursor:pointer;transition:transform .2s}
+.win-btn:hover{transform:scale(1.2)}
+.win-min{background:#f1c40f}
+.win-max{background:#2ecc71}
+.win-close{background:#e74c3c}
+.window-content{flex:1;overflow:auto;padding:15px;color:#cbd5e1;background:#0f172a}
+
+/* App Styles */
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:15px}
+.app-card{background:rgba(255,255,255,.05);padding:20px;border-radius:12px;text-align:center;cursor:pointer;transition:all .3s;border:1px solid rgba(255,255,255,.05)}
+.app-card:hover{background:rgba(255,255,255,.1);border-color:#e95420;transform:translateY(-3px);box-shadow:0 5px 20px rgba(233,84,32,.2)}
+.app-card .a-icon{font-size:36px;margin-bottom:10px}
+.app-card .a-name{font-size:13px;color:#e2e8f0}
+.app-card .a-desc{font-size:11px;color:#94a3b8;margin-top:4px}
+
+/* Terminal */
+.terminal{background:#020617;color:#22c55e;font-family:'Courier New',monospace;padding:12px;height:100%;overflow-y:auto;white-space:pre-wrap;font-size:14px;line-height:1.6}
+.terminal-input{background:transparent;border:none;color:#22c55e;font-family:inherit;outline:none;width:85%;font-size:14px}
+
+/* Calculator */
+.calc-display{background:#1e293b;color:#fff;padding:20px;text-align:left;font-size:32px;border-radius:10px;margin-bottom:12px;word-wrap:break-word;font-family:monospace;direction:ltr}
+.calc-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-btn{padding:18px;font-size:18px;border:none;border-radius:10px;cursor:pointer;background:#334155;color:#fff;transition:all .2s}
+.calc-btn:hover{background:#475569}
+.calc-btn.op{background:#e95420}
+.calc-btn.op:hover{background:#c74315}
+
+/* Tables */
+.data-table{width:100%;border-collapse:collapse;margin-top:10px}
+.data-table th{background:rgba(233,84,32,.2);color:#e95420;padding:12px;text-align:right;font-size:13px;border-bottom:2px solid #e95420}
+.data-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);color:#cbd5e1;font-size:13px}
+.data-table tr:hover{background:rgba(255,255,255,.03)}
+.data-table .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:6px}
+.status-active{background:#22c55e}
+.status-inactive{background:#ef4444}
+
+/* Forms */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;margin-bottom:6px;color:#94a3b8;font-size:13px}
+.form-group input,.form-group select{width:100%;padding:10px;background:#1e293b;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;outline:none;font-size:14px}
+.form-group input:focus,.form-group select:focus{border-color:#e95420}
+
+/* Dashboard Cards */
+.dash-card{background:rgba(255,255,255,.05);padding:20px;border-radius:12px;border:1px solid rgba(255,255,255,.1)}
+.dash-card h4{color:#94a3b8;font-size:13px;margin-bottom:8px}
+.dash-card .value{color:#fff;font-size:28px;font-weight:700}
+.dash-card .change{color:#22c55e;font-size:12px;margin-top:4px}
+.dash-card .change.down{color:#ef4444}
+
+/* Toggle Switch */
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer}
+.toggle-switch{width:44px;height:24px;background:#334155;border-radius:12px;position:relative;transition:all .3s}
+.toggle-switch::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;right:2px;transition:all .3s}
+.toggle.active .toggle-switch{background:#22c55e}
+.toggle.active .toggle-switch::after{right:22px}
+
+/* Charts (CSS bars) */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding:10px;background:rgba(255,255,255,.03);border-radius:10px}
+.bar-chart .bar{flex:1;background:linear-gradient(to top,#e95420,#f97316);border-radius:4px 4px 0 0;transition:height .5s;min-height:5px}
+.bar-chart .bar-label{text-align:center;color:#94a3b8;font-size:10px;margin-top:5px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0f172a}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#475569}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.window{animation:fadeIn .25s ease-out}
+
+/* Responsive */
+@media(max-width:768px){#start-menu{width:95vw;right:2.5vw}.start-apps{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+<div class="login-box">
+<h1>🐧 MesterX</h1>
+<h2>نظام إدارة الأعمال المتكامل</h2>
+<input type="text" id="company-name" placeholder="اسم الشركة" style="" data-manus_clickable="true" data-manus_click_id="1">
+<input type="email" id="user-email" placeholder="البريد الإلكتروني" style="" data-manus_clickable="true" data-manus_click_id="2">
+<input type="password" id="user-pass" placeholder="كلمة المرور" style="" data-manus_clickable="true" data-manus_click_id="3">
+<select id="user-role" data-manus_clickable="true" data-manus_click_id="4">
+<option value="">اختر الدور...</option>
+<option value="owner">مالك المنصة</option>
+<option value="admin">مدير الشركة</option>
+<option value="manager">مدير العمليات</option>
+<option value="employee">موظف</option>
+</select>
+<div class="plans">
+<div class="plan-card starter" onclick="selectPlan('starter')" data-manus_clickable="true" data-manus_click_id="5">
+<h3>🟢 Starter</h3>
+<div class="price">2,500 ج.م</div>
+</div>
+<div class="plan-card business" onclick="selectPlan('business')" data-manus_clickable="true" data-manus_click_id="6">
+<h3>🔵 Business</h3>
+<div class="price">5,000 ج.م</div>
+</div>
+<div class="plan-card pro" onclick="selectPlan('pro')" data-manus_clickable="true" data-manus_click_id="7">
+<h3>🟡 Pro</h3>
+<div class="price">10,000 ج.م</div>
+</div>
+</div>
+<button onclick="doLogin()" data-manus_clickable="true" data-manus_click_id="8">🚀 دخول النظام</button>
+</div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop"></div>
+<div class="phase-badge" id="phase-badge">المرحلة 1: الإطلاق الأساسي</div>
+
+<!-- START MENU -->
+<div id="start-menu">
+<div class="start-header">
+<div>🐧 MesterX <span id="plan-badge">Starter</span></div>
+<span id="role-badge">Employee</span>
+</div>
+<div class="start-search"><input type="text" id="search-apps" placeholder="ابحث في التطبيقات..." onkeyup="searchApps()" style=""></div>
+<div class="start-apps" id="start-apps"></div>
+</div>
+
+<!-- TASKBAR -->
+<div id="taskbar">
+<button id="start-btn" onclick="toggleStart()" data-manus_clickable="true" data-manus_click_id="9">🐧</button>
+<div class="taskbar-apps" id="taskbar-apps"></div>
+<div id="tenant-badge">شركة: غير مسجلة</div>
+<div id="clock"></div>
+</div>
+
+<script>
+
+// ==================== MESTERX CONFIGURATION ====================
+const PHASES = {
+  1: { name: 'الإطلاق الأساسي', apps: ['dashboard','files','terminal','texteditor','calc','scicalc','settings','clock','calendar','notes','browser','help'] },
+  2: { name: 'توسيع الأعمال', apps: ['pos','inventory','orders','delivery','rental','hr','payroll','accounting'] },
+  3: { name: 'التسويق وCRM', apps: ['customers','loyalty','promotions','whatsapp','email'] },
+  4: { name: 'الميزات المتقدمة', apps: ['analytics','ai_tools','multiwarehouse','marketplace','mobile_sync'] }
+};
+
+const PLANS = {
+  starter: { name: 'Starter', commission: 0.05, maxPhase: 1, color: '#4caf50', features: ['core_only'] },
+  business: { name: 'Business', commission: 0.03, maxPhase: 2, color: '#2196f3', features: ['multi_tenant','advanced_reports'] },
+  pro: { name: 'Pro', commission: 0.01, maxPhase: 4, color: '#ff9800', features: ['full_access','api','white_label'] }
+};
+
+const ROLES = {
+  owner: { name: 'مالك المنصة', canManageTenants: true, canManagePlans: true, canActivateModules: true },
+  admin: { name: 'مدير الشركة', canManageTenants: false, canManagePlans: false, canActivateModules: true },
+  manager: { name: 'مدير العمليات', canManageTenants: false, canManagePlans: false, canActivateModules: false },
+  employee: { name: 'موظف', canManageTenants: false, canManagePlans: false, canActivateModules: false }
+};
+
+// ==================== ALL APPS DEFINITION ====================
+const ALL_APPS = [
+  // PHASE 1 - CORE
+  {id:'dashboard',name:'لوحة التحكم',icon:'📊',color:'#e95420',phase:1,cat:'core',desc:'نظرة عامة على الأداء'},
+  {id:'files',name:'الملفات',icon:'📁',color:'#f39c12',phase:1,cat:'core',desc:'إدارة الملفات'},
+  {id:'terminal',name:'الطرفية',icon:'💻',color:'#2ecc71',phase:1,cat:'core',desc:'سطر الأوامر'},
+  {id:'texteditor',name:'المحرر',icon:'📝',color:'#3498db',phase:1,cat:'core',desc:'تحرير النصوص'},
+  {id:'calc',name:'الحاسبة',icon:'🧮',color:'#e74c3c',phase:1,cat:'core',desc:'حاسبة أساسية'},
+  {id:'scicalc',name:'حاسبة علمية',icon:'🔬',color:'#9b59b6',phase:1,cat:'core',desc:'دوال متقدمة'},
+  {id:'settings',name:'الإعدادات',icon:'⚙️',color:'#7f8c8d',phase:1,cat:'core',desc:'إعدادات النظام'},
+  {id:'clock',name:'الساعة',icon:'🕐',color:'#f1c40f',phase:1,cat:'core',desc:'الوقت والمنبه'},
+  {id:'calendar',name:'التقويم',icon:'📅',color:'#e67e22',phase:1,cat:'core',desc:'المواعيد'},
+  {id:'notes',name:'الملاحظات',icon:'📋',color:'#e91e63',phase:1,cat:'core',desc:'دفتر ملاحظات'},
+  {id:'browser',name:'المتصفح',icon:'🌐',color:'#1abc9c',phase:1,cat:'core',desc:'تصفح الويب'},
+  {id:'help',name:'المساعدة',icon:'❓',color:'#ff9800',phase:1,cat:'core',desc:'مركز المساعدة'},
+
+  // PHASE 2 - BUSINESS
+  {id:'pos',name:'نقاط البيع',icon:'🛒',color:'#e95420',phase:2,cat:'ops',desc:'نظام POS'},
+  {id:'inventory',name:'المخزون',icon:'📦',color:'#8e44ad',phase:2,cat:'ops',desc:'إدارة المستودع'},
+  {id:'orders',name:'الطلبات',icon:'📋',color:'#16a085',phase:2,cat:'ops',desc:'تتبع الطلبات'},
+  {id:'delivery',name:'التوصيل',icon:'🚚',color:'#d35400',phase:2,cat:'ops',desc:'إدارة التوصيل'},
+  {id:'rental',name:'التأجير',icon:'🔑',color:'#c0392b',phase:2,cat:'ops',desc:'إدارة الإيجارات'},
+  {id:'hr',name:'الموارد البشرية',icon:'👥',color:'#2980b9',phase:2,cat:'ops',desc:'الموظفين'},
+  {id:'payroll',name:'الرواتب',icon:'💰',color:'#27ae60',phase:2,cat:'ops',desc:'حساب الرواتب'},
+  {id:'accounting',name:'المحاسبة',icon:'📊',color:'#2c3e50',phase:2,cat:'ops',desc:'الدفاتر المحاسبية'},
+
+  // PHASE 3 - CRM
+  {id:'customers',name:'العملاء',icon:'👤',color:'#3498db',phase:3,cat:'crm',desc:'قاعدة العملاء'},
+  {id:'loyalty',name:'الولاء',icon:'⭐',color:'#f39c12',phase:3,cat:'crm',desc:'برنامج الولاء'},
+  {id:'promotions',name:'العروض',icon:'🎯',color:'#e74c3c',phase:3,cat:'crm',desc:'الحملات التسويقية'},
+  {id:'whatsapp',name:'واتساب',icon:'💬',color:'#25d366',phase:3,cat:'crm',desc:'ربط واتساب'},
+  {id:'email',name:'البريد',icon:'📧',color:'#e67e22',phase:3,cat:'crm',desc:'حملات البريد'},
+
+  // PHASE 4 - ADVANCED
+  {id:'analytics',name:'التحليلات',icon:'📈',color:'#9b59b6',phase:4,cat:'adv',desc:'ذكاء الأعمال'},
+  {id:'ai_tools',name:'أدوات AI',icon:'🤖',color:'#e91e63',phase:4,cat:'adv',desc:'التوصيات الذكية'},
+  {id:'multiwarehouse',name:'مستودعات',icon:'🏭',color:'#607d8b',phase:4,cat:'adv',desc:'عدة مستودعات'},
+  {id:'marketplace',name:'السوق',icon:'🛍️',color:'#ff5722',phase:4,cat:'adv',desc:'API Marketplace'},
+  {id:'mobile_sync',name:'الموبايل',icon:'📱',color:'#3f51b5',phase:4,cat:'adv',desc:'مزامنة الهاتف'},
+
+  // UTILITIES
+  {id:'converter',name:'محول',icon:'🔄',color:'#009688',phase:1,cat:'util',desc:'وحدات القياس'},
+  {id:'password',name:'كلمات المرور',icon:'🔐',color:'#ff5722',phase:1,cat:'util',desc:'مولد كلمات مرور'},
+  {id:'qrcode',name:'QR',icon:'▣',color:'#000',phase:1,cat:'util',desc:'رمز الاستجابة'},
+  {id:'stopwatch',name:'المؤقت',icon:'⏱️',color:'#ff9800',phase:1,cat:'util',desc:'توقيت'},
+  {id:'games',name:'الألعاب',icon:'🎮',color:'#673ab7',phase:1,cat:'util',desc:'ترفيه'}
+];
+
+// ==================== STATE ====================
+let currentTenant = null;
+let currentPlan = 'starter';
+let currentRole = 'employee';
+let currentPhase = 1;
+let featureFlags = {};
+let windows = {};
+let windowCount = 0;
+let zIndex = 100;
+let activeWindow = null;
+
+// Initialize feature flags
+function initFlags() {
+  ALL_APPS.forEach(app => {
+    featureFlags[app.id] = app.phase <= PLANS[currentPlan].maxPhase;
+  });
+}
+
+// Restore session from localStorage on page load
+function restoreSession() {
+  const savedTenant = localStorage.getItem('mesterx_tenant');
+  const savedPlan = localStorage.getItem('mesterx_plan');
+  const savedRole = localStorage.getItem('mesterx_role');
+  const savedPhase = localStorage.getItem('mesterx_phase');
+  
+  if (savedTenant && savedPlan && savedRole) {
+    currentTenant = JSON.parse(savedTenant);
+    currentPlan = savedPlan;
+    currentRole = savedRole;
+    currentPhase = parseInt(savedPhase) || PLANS[currentPlan].maxPhase;
+    
+    initFlags();
+    
+    // Auto-login
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('desktop').style.display = 'block';
+    
+    // Update UI
+    document.getElementById('tenant-badge').textContent = '🏢 شركة: ' + currentTenant.name;
+    document.getElementById('plan-badge').textContent = PLANS[currentPlan].name + ' 💎';
+    document.getElementById('plan-badge').style.color = PLANS[currentPlan].color;
+    document.getElementById('role-badge').textContent = '👤 ' + ROLES[currentRole].name;
+    document.getElementById('phase-badge').textContent = 'المرحلة ' + currentPhase + ': ' + PHASES[currentPhase].name;
+    
+    init();
+  }
+}
+
+// ==================== LOGIN ====================
+function selectPlan(plan) {
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active'));
+  document.querySelector('.plan-card.' + plan).classList.add('active');
+  currentPlan = plan;
+}
+
+function validateEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+function doLogin() {
+  const company = document.getElementById('company-name').value.trim();
+  const email = document.getElementById('user-email').value.trim();
+  const role = document.getElementById('user-role').value;
+
+  // Validation
+  if (!company) {
+    alert('❌ يرجى إدخال اسم الشركة');
+    document.getElementById('company-name').focus();
+    return;
+  }
+  
+  if (!email) {
+    alert('❌ يرجى إدخال البريد الإلكتروني');
+    document.getElementById('user-email').focus();
+    return;
+  }
+  
+  if (!validateEmail(email)) {
+    alert('❌ يرجى إدخال بريد إلكتروني صحيح');
+    document.getElementById('user-email').focus();
+    return;
+  }
+  
+  if (!role) {
+    alert('❌ يرجى اختيار دور المستخدم');
+    document.getElementById('user-role').focus();
+    return;
+  }
+
+  currentTenant = { name: company, email: email, id: 't_' + Date.now() };
+  currentRole = role;
+  currentPhase = PLANS[currentPlan].maxPhase;
+
+  initFlags();
+
+  // Save to localStorage
+  localStorage.setItem('mesterx_tenant', JSON.stringify(currentTenant));
+  localStorage.setItem('mesterx_plan', currentPlan);
+  localStorage.setItem('mesterx_role', currentRole);
+  localStorage.setItem('mesterx_phase', currentPhase);
+
+  // Hide login, show desktop
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('desktop').style.display = 'block';
+
+  // Update UI
+  document.getElementById('tenant-badge').textContent = '🏢 شركة: ' + company;
+  document.getElementById('plan-badge').textContent = PLANS[currentPlan].name + ' 💎';
+  document.getElementById('plan-badge').style.color = PLANS[currentPlan].color;
+  document.getElementById('role-badge').textContent = '👤 ' + ROLES[role].name;
+  document.getElementById('phase-badge').textContent = 'المرحلة ' + currentPhase + ': ' + PHASES[currentPhase].name;
+
+  init();
+  
+  // Show welcome message
+  setTimeout(() => {
+    alert('✅ أهلاً وسهلاً ' + company + '!\nتم تسجيل دخولك بنجاح كـ ' + ROLES[role].name);
+  }, 500);
+}
+
+// ==================== DESKTOP CORE ====================
+function init() {
+  renderStartMenu();
+  renderDesktopIcons();
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#start-menu') && !e.target.closest('#start-btn')) {
+      document.getElementById('start-menu').classList.remove('show');
+    }
+  });
+}
+
+function getAvailableApps() {
+  return ALL_APPS.filter(app => {
+    if (app.phase > PLANS[currentPlan].maxPhase) return false;
+    if (currentRole === 'employee' && !featureFlags[app.id]) return false;
+    return true;
+  });
+}
+
+function renderStartMenu() {
+  const container = document.getElementById('start-apps');
+  const available = getAvailableApps();
+
+  container.innerHTML = ALL_APPS.map(app => {
+    const isAvailable = app.phase <= PLANS[currentPlan].maxPhase;
+    const isEnabled = featureFlags[app.id];
+    const locked = !isAvailable || !isEnabled;
+
+    return `<div class="start-app ${locked ? 'disabled' : ''}" ${!locked ? `onclick="openApp('${app.id}')"` : ''}>
+      <div class="s-icon">${app.icon}</div>
+      <div>${app.name}</div>
+      <div class="s-phase">مرحلة ${app.phase}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDesktopIcons() {
+  const desktop = document.getElementById('desktop');
+  const coreApps = getAvailableApps().filter(a => a.cat === 'core').slice(0, 6);
+
+  coreApps.forEach((app, i) => {
+    const div = document.createElement('div');
+    div.className = 'desktop-icon';
+    div.style.right = (20 + (i % 2) * 100) + 'px';
+    div.style.top = (20 + Math.floor(i / 2) * 100) + 'px';
+    div.innerHTML = `<div class="icon">${app.icon}</div><div class="label">${app.name}</div>`;
+    div.onclick = () => openApp(app.id);
+    desktop.appendChild(div);
+  });
+}
+
+function toggleStart() {
+  document.getElementById('start-menu').classList.toggle('show');
+}
+
+function searchApps() {
+  const q = document.getElementById('search-apps').value.toLowerCase();
+  document.querySelectorAll('.start-app').forEach(item => {
+    item.style.display = item.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+  });
+}
+
+// ==================== WINDOW MANAGEMENT ====================
+function openApp(appId) {
+  const app = ALL_APPS.find(a => a.id === appId);
+  if (!app || !featureFlags[appId]) return;
+
+  windowCount++;
+  const winId = 'win-' + windowCount;
+  const desktop = document.getElementById('desktop');
+
+  const win = document.createElement('div');
+  win.className = 'window';
+  win.id = winId;
+  win.style.width = '850px';
+  win.style.height = '550px';
+  win.style.right = (50 + windowCount * 25) + 'px';
+  win.style.top = (50 + windowCount * 25) + 'px';
+  win.style.zIndex = ++zIndex;
+
+  win.innerHTML = `
+    <div class="window-header" onmousedown="startDrag(event,'${winId}')">
+      <span style="color:${app.color}">${app.icon}</span>
+      <span class="window-title">${app.name}</span>
+      <div class="window-controls">
+        <button class="win-btn win-min" onclick="minimizeWindow('${winId}')"></button>
+        <button class="win-btn win-max" onclick="maximizeWindow('${winId}')"></button>
+        <button class="win-btn win-close" onclick="closeWindow('${winId}')"></button>
+      </div>
+    </div>
+    <div class="window-content" id="content-${winId}">${getAppContent(appId, winId)}</div>
+  `;
+
+  desktop.appendChild(win);
+  windows[winId] = { element: win, appId: appId, minimized: false };
+  activeWindow = winId;
+  updateTaskbar();
+  initApp(appId, winId);
+  document.getElementById('start-menu').classList.remove('show');
+
+  win.addEventListener('mousedown', () => {
+    win.style.zIndex = ++zIndex;
+    activeWindow = winId;
+    updateTaskbar();
+  });
+}
+
+function closeWindow(winId) {
+  if (windows[winId]) {
+    windows[winId].element.remove();
+    delete windows[winId];
+    updateTaskbar();
+  }
+}
+
+function minimizeWindow(winId) {
+  if (windows[winId]) {
+    windows[winId].element.style.display = 'none';
+    windows[winId].minimized = true;
+    updateTaskbar();
+  }
+}
+
+function maximizeWindow(winId) {
+  const win = windows[winId].element;
+  if (win.dataset.maximized === 'true') {
+    win.style.width = '850px';
+    win.style.height = '550px';
+    win.style.right = '100px';
+    win.style.top = '100px';
+    win.dataset.maximized = 'false';
+  } else {
+    win.style.width = '100vw';
+    win.style.height = 'calc(100vh - 50px)';
+    win.style.right = '0';
+    win.style.top = '0';
+    win.dataset.maximized = 'true';
+  }
+}
+
+function updateTaskbar() {
+  const tb = document.getElementById('taskbar-apps');
+  tb.innerHTML = Object.entries(windows).map(([id, w]) => {
+    const app = ALL_APPS.find(a => a.id === w.appId);
+    return `<div class="taskbar-item ${activeWindow === id ? 'active' : ''}" onclick="restoreWindow('${id}')">
+      ${app.icon} ${app.name}
+    </div>`;
+  }).join('');
+}
+
+function restoreWindow(winId) {
+  if (windows[winId]) {
+    windows[winId].element.style.display = 'flex';
+    windows[winId].element.style.zIndex = ++zIndex;
+    windows[winId].minimized = false;
+    activeWindow = winId;
+    updateTaskbar();
+  }
+}
+
+function startDrag(e, winId) {
+  const win = windows[winId].element;
+  if (win.dataset.maximized === 'true') return;
+  const rect = win.getBoundingClientRect();
+  const offsetX = e.clientX - rect.left;
+  const offsetY = e.clientY - rect.top;
+
+  function drag(e) {
+    win.style.left = (e.clientX - offsetX) + 'px';
+    win.style.top = (e.clientY - offsetY) + 'px';
+    win.style.right = 'auto';
+  }
+
+  function stop() {
+    document.removeEventListener('mousemove', drag);
+    document.removeEventListener('mouseup', stop);
+  }
+
+  document.addEventListener('mousemove', drag);
+  document.addEventListener('mouseup', stop);
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('ar-EG');
+}
+
+// ==================== APP CONTENTS ====================
+function getAppContent(appId, winId) {
+  switch(appId) {
+    // ===== PHASE 1: CORE =====
+    case 'dashboard': return getDashboardContent(winId);
+    case 'files': return getFilesContent(winId);
+    case 'terminal': return getTerminalContent(winId);
+    case 'texteditor': return getTextEditorContent(winId);
+    case 'calc': return getCalcContent(winId);
+    case 'scicalc': return getSciCalcContent(winId);
+    case 'settings': return getSettingsContent(winId);
+    case 'clock': return getClockContent(winId);
+    case 'calendar': return getCalendarContent(winId);
+    case 'notes': return getNotesContent(winId);
+    case 'browser': return getBrowserContent(winId);
+    case 'help': return getHelpContent(winId);
+
+    // ===== PHASE 2: BUSINESS =====
+    case 'pos': return getPOSContent(winId);
+    case 'inventory': return getInventoryContent(winId);
+    case 'orders': return getOrdersContent(winId);
+    case 'delivery': return getDeliveryContent(winId);
+    case 'rental': return getRentalContent(winId);
+    case 'hr': return getHRContent(winId);
+    case 'payroll': return getPayrollContent(winId);
+    case 'accounting': return getAccountingContent(winId);
+
+    // ===== PHASE 3: CRM =====
+    case 'customers': return getCustomersContent(winId);
+    case 'loyalty': return getLoyaltyContent(winId);
+    case 'promotions': return getPromotionsContent(winId);
+    case 'whatsapp': return getWhatsAppContent(winId);
+    case 'email': return getEmailContent(winId);
+
+    // ===== PHASE 4: ADVANCED =====
+    case 'analytics': return getAnalyticsContent(winId);
+    case 'ai_tools': return getAIToolsContent(winId);
+    case 'multiwarehouse': return getMultiWarehouseContent(winId);
+    case 'marketplace': return getMarketplaceContent(winId);
+    case 'mobile_sync': return getMobileSyncContent(winId);
+
+    // ===== UTILITIES =====
+    case 'converter': return getConverterContent(winId);
+    case 'password': return getPasswordContent(winId);
+    case 'qrcode': return getQRCodeContent(winId);
+    case 'stopwatch': return getStopwatchContent(winId);
+    case 'games': return getGamesContent(winId);
+
+    default: return '<div style="padding:40px;text-align:center;color:#94a3b8;">التطبيق قيد التطوير</div>';
+  }
+}
+
+// ===== DASHBOARD =====
+function getDashboardContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#e95420;margin-bottom:20px;">📊 لوحة التحكم الرئيسية</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:25px;">
+      <div class="dash-card"><h4>إجمالي المبيعات</h4><div class="value">45,230 ج.م</div><div class="change">▲ 12.5% عن الشهر الماضي</div></div>
+      <div class="dash-card"><h4>الطلبات النشطة</h4><div class="value">128</div><div class="change">▲ 8.3% جديد</div></div>
+      <div class="dash-card"><h4>العملاء الجدد</h4><div class="value">34</div><div class="change down">▼ 2.1% انخفاض</div></div>
+      <div class="dash-card"><h4>العمولة</h4><div class="value">${(PLANS[currentPlan].commission * 100).toFixed(0)}%</div><div class="change">${currentPlan === 'starter' ? '▲ يمكن الترقية' : '✓ الأمثل'}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:15px;">
+      <div class="dash-card">
+        <h4 style="margin-bottom:15px;">📈 أداء المبيعات الأسبوعي</h4>
+        <div class="bar-chart">
+          ${[65,45,80,55,90,70,85].map(v => `<div class="bar" style="height:${v}%"></div>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-around;margin-top:10px;color:#94a3b8;font-size:11px;">
+          <span>سبت</span><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span>
+        </div>
+      </div>
+      <div class="dash-card">
+        <h4 style="margin-bottom:15px;">⚡ الوحدات النشطة</h4>
+        <div id="dash-modules-${winId}"></div>
+      </div>
+    </div>
+    <div style="margin-top:20px;" class="dash-card">
+      <h4 style="margin-bottom:15px;">📋 آخر النشاطات</h4>
+      <table class="data-table">
+        <tr><th>الوقت</th><th>النشاط</th><th>المستخدم</th><th>الحالة</th></tr>
+        <tr><td>10:30</td><td>فاتورة جديدة #1024</td><td>أحمد</td><td><span class="status-dot status-active"></span>تم</td></tr>
+        <tr><td>10:15</td><td>تحديث مخزون</td><td>محمد</td><td><span class="status-dot status-active"></span>تم</td></tr>
+        <tr><td>09:45</td><td>عميل جديد</td><td>سارة</td><td><span class="status-dot status-active"></span>تم</td></tr>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ===== FILES =====
+function getFilesContent(winId) {
+  return `<div style="padding:15px;">
+    <div class="fm-toolbar" style="display:flex;gap:10px;margin-bottom:15px;">
+      <button onclick="fmAction('${winId}','new')" style="padding:8px 14px;background:#e95420;color:#fff;border:none;border-radius:6px;cursor:pointer;">📄 جديد</button>
+      <button onclick="fmAction('${winId}','folder')" style="padding:8px 14px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;">📁 مجلد</button>
+      <button onclick="fmAction('${winId}','upload')" style="padding:8px 14px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;">⬆️ رفع</button>
+      <span style="color:#94a3b8;margin-right:auto;">📂 /home/${currentTenant?.name || 'user'}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;" id="fm-list-${winId}">
+      ${['المستندات','الصور','المشاريع','النسخ الاحتياطي','التقارير','الفواتير'].map(f => `
+        <div style="text-align:center;padding:20px;background:rgba(255,255,255,.05);border-radius:10px;cursor:pointer;transition:all .2s;" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='rgba(255,255,255,.05)'">
+          <div style="font-size:40px;">📁</div>
+          <div style="font-size:13px;color:#cbd5e1;margin-top:8px;">${f}</div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+// ===== TERMINAL =====
+function getTerminalContent(winId) {
+  return `<div class="terminal" id="term-${winId}" onclick="document.getElementById('term-input-${winId}').focus()">
+    <div id="term-output-${winId}">MesterX Web OS Terminal v2.0
+Multi-Tenant SaaS Platform
+Plan: ${currentPlan.toUpperCase()} | Role: ${ROLES[currentRole].name}
+Type 'help' for available commands
+
+</div>
+    <span style="color:#22c55e">user@mesterx:~$ </span>
+    <input type="text" class="terminal-input" id="term-input-${winId}" onkeydown="handleTerminal(event,'${winId}')" autocomplete="off">
+  </div>`;
+}
+
+// ===== TEXT EDITOR =====
+function getTextEditorContent(winId) {
+  return `<div style="display:flex;flex-direction:column;height:100%;">
+    <div style="display:flex;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1);">
+      <button onclick="teSave('${winId}')" style="padding:6px 12px;background:#e95420;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;">💾 حفظ</button>
+      <button onclick="teLoad('${winId}')" style="padding:6px 12px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;">📂 فتح</button>
+      <button onclick="document.getElementById('te-${winId}').value=''" style="padding:6px 12px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;">🗑️ مسح</button>
+      <select id="te-lang-${winId}" style="padding:6px;background:#334155;color:#fff;border:none;border-radius:6px;font-size:12px;">
+        <option>نص عادي</option><option>JavaScript</option><option>HTML</option><option>CSS</option><option>JSON</option>
+      </select>
+    </div>
+    <textarea id="te-${winId}" style="flex:1;background:#0f172a;border:1px solid rgba(255,255,255,.1);color:#e2e8f0;padding:12px;resize:none;outline:none;font-family:monospace;font-size:14px;line-height:1.6;" placeholder="ابدأ الكتابة هنا..."></textarea>
+  </div>`;
+}
+
+// ===== CALCULATOR =====
+function getCalcContent(winId) {
+  return `<div style="padding:15px;max-width:400px;margin:0 auto;">
+    <div class="calc-display" id="calc-disp-${winId}" style="direction:ltr;text-align:left;">0</div>
+    <div class="calc-buttons">
+      <button class="calc-btn" onclick="calcInput('${winId}','C')">C</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','⌫')">⌫</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','%')">%</button>
+      <button class="calc-btn op" onclick="calcInput('${winId}','/')">÷</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','7')">7</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','8')">8</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','9')">9</button>
+      <button class="calc-btn op" onclick="calcInput('${winId}','*')">×</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','4')">4</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','5')">5</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','6')">6</button>
+      <button class="calc-btn op" onclick="calcInput('${winId}','-')">−</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','1')">1</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','2')">2</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','3')">3</button>
+      <button class="calc-btn op" onclick="calcInput('${winId}','+')">+</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','0')" style="grid-column:span 2">0</button>
+      <button class="calc-btn" onclick="calcInput('${winId}','.')">.</button>
+      <button class="calc-btn op" onclick="calcInput('${winId}','=')">=</button>
+    </div>
+  </div>`;
+}
+
+// ===== SCI CALC =====
+function getSciCalcContent(winId) {
+  return `<div style="padding:15px;max-width:500px;margin:0 auto;">
+    <div class="calc-display" id="sci-disp-${winId}" style="direction:ltr;text-align:left;">0</div>
+    <div class="calc-buttons" style="grid-template-columns:repeat(5,1fr)">
+      <button class="calc-btn" onclick="sciCalc('${winId}','sin')">sin</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','cos')">cos</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','tan')">tan</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','log')">log</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','ln')">ln</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','sqrt')">√</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','pow')">x²</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','pi')">π</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','e')">e</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','C')">C</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','7')">7</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','8')">8</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','9')">9</button>
+      <button class="calc-btn op" onclick="sciCalc('${winId}','/')">÷</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','(')">(</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','4')">4</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','5')">5</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','6')">6</button>
+      <button class="calc-btn op" onclick="sciCalc('${winId}','*')">×</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}',')')">)</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','1')">1</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','2')">2</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','3')">3</button>
+      <button class="calc-btn op" onclick="sciCalc('${winId}','-')">−</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','abs')">|x|</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','0')">0</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','.')">.</button>
+      <button class="calc-btn op" onclick="sciCalc('${winId}','=')">=</button>
+      <button class="calc-btn op" onclick="sciCalc('${winId}','+')">+</button>
+      <button class="calc-btn" onclick="sciCalc('${winId}','fact')">n!</button>
+    </div>
+  </div>`;
+}
+
+// ===== SETTINGS =====
+function getSettingsContent(winId) {
+  const canManage = ROLES[currentRole].canActivateModules;
+  return `<div style="padding:20px;">
+    <h2 style="color:#e95420;margin-bottom:20px;">⚙️ إعدادات النظام</h2>
+    <div style="display:grid;grid-template-columns:220px 1fr;gap:20px;height:100%;">
+      <div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px;">
+        <div style="padding:12px;color:#e95420;background:rgba(233,84,32,.1);border-radius:8px;cursor:pointer;margin-bottom:5px;" onclick="showSettingTab('${winId}','general')">⚙️ عام</div>
+        <div style="padding:12px;color:#94a3b8;cursor:pointer;border-radius:8px;margin-bottom:5px;" onclick="showSettingTab('${winId}','company')">🏢 الشركة</div>
+        ${canManage ? `<div style="padding:12px;color:#94a3b8;cursor:pointer;border-radius:8px;margin-bottom:5px;" onclick="showSettingTab('${winId}','modules')">🔌 الوحدات</div>` : ''}
+        <div style="padding:12px;color:#94a3b8;cursor:pointer;border-radius:8px;margin-bottom:5px;" onclick="showSettingTab('${winId}','billing')">💳 الاشتراك</div>
+        <div style="padding:12px;color:#94a3b8;cursor:pointer;border-radius:8px;" onclick="showSettingTab('${winId}','security')">🔒 الأمان</div>
+      </div>
+      <div id="settings-panel-${winId}">
+        <div class="form-group"><label>اسم الشركة</label><input type="text" value="${currentTenant?.name || ''}" id="set-company-${winId}"></div>
+        <div class="form-group"><label>البريد الإلكتروني</label><input type="email" value="${currentTenant?.email || ''}"></div>
+        <div class="form-group"><label>الخطة الحالية</label><input type="text" value="${PLANS[currentPlan].name}" readonly style="background:rgba(255,255,255,.05);"></div>
+        <div class="form-group"><label>نسبة العمولة</label><input type="text" value="${(PLANS[currentPlan].commission * 100)}%" readonly style="background:rgba(255,255,255,.05);"></div>
+        <button onclick="saveSettings('${winId}')" style="padding:10px 24px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;">💾 حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ===== CLOCK =====
+function getClockContent(winId) {
+  return `<div style="text-align:center;padding:40px;">
+    <div id="clk-main-${winId}" style="font-size:72px;color:#e95420;font-weight:bold;font-family:monospace;direction:ltr;">00:00:00</div>
+    <div id="clk-date-${winId}" style="font-size:22px;color:#94a3b8;margin-top:20px;">...</div>
+    <div style="margin-top:40px;display:flex;gap:15px;justify-content:center;">
+      <button onclick="setAlarm('${winId}')" style="padding:12px 24px;background:#e95420;color:#fff;border:none;border-radius:10px;cursor:pointer;">⏰ منبه جديد</button>
+      <button onclick="startTimer('${winId}')" style="padding:12px 24px;background:#334155;color:#fff;border:none;border-radius:10px;cursor:pointer;">⏱️ مؤقت</button>
+    </div>
+    <div id="alarms-${winId}" style="margin-top:30px;text-align:right;"></div>
+  </div>`;
+}
+
+// ===== CALENDAR =====
+function getCalendarContent(winId) {
+  return `<div style="padding:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <button onclick="changeMonth('${winId}',-1)" style="padding:8px 16px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">◀</button>
+      <h2 id="cal-title-${winId}" style="color:#fff;"></h2>
+      <button onclick="changeMonth('${winId}',1)" style="padding:8px 16px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">▶</button>
+    </div>
+    <div id="cal-grid-${winId}" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;"></div>
+  </div>`;
+}
+
+// ===== NOTES =====
+function getNotesContent(winId) {
+  return `<div style="display:flex;height:100%;gap:12px;">
+    <div style="width:220px;background:rgba(255,255,255,.05);border-radius:10px;padding:12px;overflow-y:auto;">
+      <button onclick="newNote('${winId}')" style="width:100%;padding:10px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-bottom:12px;font-size:13px;">➕ ملاحظة جديدة</button>
+      <div id="note-list-${winId}"><div style="color:#94a3b8;text-align:center;padding:20px;">لا توجد ملاحظات</div></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;">
+      <input type="text" id="note-title-${winId}" placeholder="عنوان الملاحظة..." style="padding:12px;background:#1e293b;border:1px solid rgba(255,255,255,.1);color:#fff;margin-bottom:10px;border-radius:8px;outline:none;">
+      <textarea id="note-body-${winId}" placeholder="اكتب محتوى الملاحظة..." style="flex:1;background:#0f172a;border:1px solid rgba(255,255,255,.1);color:#e2e8f0;padding:12px;resize:none;outline:none;border-radius:8px;font-size:14px;line-height:1.6;"></textarea>
+      <button onclick="saveNote('${winId}')" style="margin-top:10px;padding:10px;background:#22c55e;color:#fff;border:none;border-radius:8px;cursor:pointer;">💾 حفظ الملاحظة</button>
+    </div>
+  </div>`;
+}
+
+// ===== BROWSER =====
+function getBrowserContent(winId) {
+  return `<div style="display:flex;flex-direction:column;height:100%;">
+    <div style="display:flex;gap:8px;padding:10px;background:rgba(255,255,255,.05);border-radius:8px;margin-bottom:10px;">
+      <button onclick="browserNav('${winId}','back')" style="padding:6px 12px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;">◀</button>
+      <button onclick="browserNav('${winId}','fwd')" style="padding:6px 12px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;">▶</button>
+      <button onclick="browserNav('${winId}','reload')" style="padding:6px 12px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;">↻</button>
+      <input type="text" id="url-${winId}" placeholder="https://..." style="flex:1;padding:8px;background:#0f172a;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:6px;outline:none;" onkeydown="if(event.key==='Enter')loadBrowser('${winId}')">
+      <button onclick="loadBrowser('${winId}')" style="padding:6px 16px;background:#e95420;color:#fff;border:none;border-radius:6px;cursor:pointer;">Go</button>
+    </div>
+    <iframe id="frame-${winId}" style="flex:1;border:none;background:#fff;border-radius:8px;"></iframe>
+  </div>`;
+}
+
+// ===== HELP =====
+function getHelpContent(winId) {
+  return `<div style="padding:30px;max-width:700px;margin:0 auto;">
+    <h2 style="color:#e95420;margin-bottom:25px;text-align:center;">❓ مركز المساعدة</h2>
+    <div style="background:rgba(255,255,255,.05);padding:20px;border-radius:12px;margin-bottom:15px;">
+      <h3 style="color:#f39c12;margin-bottom:10px;">🚀 البداية السريعة</h3>
+      <p style="color:#94a3b8;line-height:1.8;">اضغط على زر 🐧 لفتح قائمة التطبيقات. كل تطبيق مرتبط بمرحلة من مراحل النظام. الخطة الحالية تتحكم في الوحدات المتاحة.</p>
+    </div>
+    <div style="background:rgba(255,255,255,.05);padding:20px;border-radius:12px;margin-bottom:15px;">
+      <h3 style="color:#f39c12;margin-bottom:10px;">📋 خطط الاشتراك</h3>
+      <table class="data-table">
+        <tr><th>الخطة</th><th>السعر</th><th>العمولة</th><th>المراحل</th></tr>
+        <tr><td>🟢 Starter</td><td>2,500 - 4,000 ج.م</td><td>5%</td><td>المرحلة 1 فقط</td></tr>
+        <tr><td>🔵 Business</td><td>5,000 - 7,500 ج.م</td><td>3%</td><td>حتى المرحلة 2</td></tr>
+        <tr><td>🟡 Pro</td><td>10,000 - 15,000 ج.م</td><td>1%</td><td>جميع المراحل</td></tr>
+      </table>
+    </div>
+    <div style="background:rgba(255,255,255,.05);padding:20px;border-radius:12px;">
+      <h3 style="color:#f39c12;margin-bottom:10px;">⚡ اختصارات لوحة المفاتيح</h3>
+      <p style="color:#94a3b8;line-height:1.8;">لا توجد اختصارات محددة. استخدم الماوس للتنقل بين النوافذ والتطبيقات.</p>
+    </div>
+  </div>`;
+}
+
+// ===== PHASE 2: BUSINESS APPS =====
+
+function getPOSContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#e95420;margin-bottom:20px;">🛒 نظام نقاط البيع</h2>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+      <div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">
+          ${['☕ قهوة 25ج', '🍔 برجر 60ج', '🍕 بيتزا 80ج', '🥤 عصير 15ج', '🥗 سلطة 40ج', '🍰 كيك 30ج'].map(item => `
+            <div onclick="addToCart('${winId}','${item}')" style="padding:15px;background:rgba(255,255,255,.05);border-radius:10px;cursor:pointer;text-align:center;transition:all .2s;border:1px solid rgba(255,255,255,.1);" onmouseover="this.style.borderColor='#e95420'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">
+              <div style="font-size:24px;margin-bottom:5px;">${item.split(' ')[0]}</div>
+              <div style="font-size:13px;color:#cbd5e1;">${item.split(' ').slice(1).join(' ')}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="background:rgba(255,255,255,.05);padding:15px;border-radius:10px;">
+          <h4 style="color:#e95420;margin-bottom:10px;">🧮 حاسبة سريعة</h4>
+          <div style="display:flex;gap:10px;">
+            <input type="number" id="pos-calc-${winId}" placeholder="المبلغ" style="flex:1;padding:10px;background:#0f172a;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;">
+            <button onclick="calcPOS('${winId}')" style="padding:10px 20px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;">احسب مع العمولة</button>
+          </div>
+          <div id="pos-result-${winId}" style="margin-top:10px;color:#22c55e;font-size:18px;"></div>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,.05);padding:15px;border-radius:10px;">
+        <h4 style="color:#e95420;margin-bottom:15px;">🛍️ الفاتورة الحالية</h4>
+        <div id="pos-cart-${winId}" style="min-height:200px;"><div style="color:#94a3b8;text-align:center;padding:40px 0;">السلة فارغة</div></div>
+        <div style="border-top:1px solid rgba(255,255,255,.1);margin-top:15px;padding-top:15px;">
+          <div style="display:flex;justify-content:space-between;color:#fff;font-size:18px;font-weight:bold;">
+            <span>الإجمالي:</span><span id="pos-total-${winId}">0 ج.م</span>
+          </div>
+          <button onclick="checkout('${winId}')" style="width:100%;margin-top:15px;padding:12px;background:#22c55e;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:16px;">✓ إتمام البيع</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function getInventoryContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#8e44ad;margin-bottom:20px;">📦 إدارة المخزون</h2>
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <button onclick="invAdd('${winId}')" style="padding:10px 20px;background:#8e44ad;color:#fff;border:none;border-radius:8px;cursor:pointer;">➕ منتج جديد</button>
+      <button onclick="invImport('${winId}')" style="padding:10px 20px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">⬆️ استيراد</button>
+      <button onclick="invExport('${winId}')" style="padding:10px 20px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">⬇️ تصدير</button>
+    </div>
+    <table class="data-table">
+      <tr><th>المنتج</th><th>الرمز</th><th>الكمية</th><th>السعر</th><th>الحالة</th><th>إجراء</th></tr>
+      <tr><td>☕ قهوة عربية</td><td>COF-001</td><td>150</td><td>25 ج.م</td><td><span class="status-dot status-active"></span>متوفر</td><td><button style="padding:4px 10px;background:#e95420;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;">تعديل</button></td></tr>
+      <tr><td>🍫 شوكولاتة</td><td>CHO-002</td><td>45</td><td>35 ج.م</td><td><span class="status-dot status-active"></span>متوفر</td><td><button style="padding:4px 10px;background:#e95420;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;">تعديل</button></td></tr>
+      <tr><td>🍵 شاي أخضر</td><td>TEA-003</td><td>8</td><td>20 ج.م</td><td><span class="status-dot status-inactive"></span>منخفض</td><td><button style="padding:4px 10px;background:#e95420;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;">تعديل</button></td></tr>
+      <tr><td>🥜 مكسرات</td><td>NUT-004</td><td>0</td><td>50 ج.م</td><td><span class="status-dot status-inactive"></span>نفذ</td><td><button style="padding:4px 10px;background:#e95420;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;">تعديل</button></td></tr>
+    </table>
+    <div style="margin-top:20px;padding:15px;background:rgba(255,255,255,.05);border-radius:10px;">
+      <h4 style="color:#8e44ad;margin-bottom:10px;">📊 إحصائيات المخزون</h4>
+      <div style="display:flex;gap:20px;">
+        <div style="text-align:center;"><div style="font-size:28px;color:#22c55e;font-weight:bold;">203</div><div style="color:#94a3b8;font-size:12px;">إجمالي المنتجات</div></div>
+        <div style="text-align:center;"><div style="font-size:28px;color:#ef4444;font-weight:bold;">3</div><div style="color:#94a3b8;font-size:12px;">منتجات منخفضة</div></div>
+        <div style="text-align:center;"><div style="font-size:28px;color:#f59e0b;font-weight:bold;">1</div><div style="color:#94a3b8;font-size:12px;">نفذت الكمية</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function getOrdersContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#16a085;margin-bottom:20px;">📋 إدارة الطلبات</h2>
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <button style="padding:10px 20px;background:#16a085;color:#fff;border:none;border-radius:8px;cursor:pointer;">➕ طلب جديد</button>
+      <button style="padding:10px 20px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">📊 تقرير</button>
+    </div>
+    <table class="data-table">
+      <tr><th>رقم الطلب</th><th>العميل</th><th>المنتجات</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr>
+      <tr><td>#1024</td><td>أحمد محمد</td><td>قهوة ×2, كيك ×1</td><td>80 ج.م</td><td><span style="color:#22c55e;">● تم التسليم</span></td><td>2026-05-09</td></tr>
+      <tr><td>#1025</td><td>سارة علي</td><td>برجر ×3</td><td>180 ج.م</td><td><span style="color:#f59e0b;">● قيد التحضير</span></td><td>2026-05-09</td></tr>
+      <tr><td>#1026</td><td>محمد خالد</td><td>بيتزا ×2, عصير ×4</td><td>220 ج.م</td><td><span style="color:#3b82f6;">● جديد</span></td><td>2026-05-09</td></tr>
+      <tr><td>#1027</td><td>فاطمة حسن</td><td>سلطة ×1, شاي ×2</td><td>80 ج.م</td><td><span style="color:#ef4444;">● ملغي</span></td><td>2026-05-08</td></tr>
+    </table>
+  </div>`;
+}
+
+function getDeliveryContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#d35400;margin-bottom:20px;">🚚 إدارة التوصيل</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px;">
+      <div class="dash-card"><h4>الطلبات قيد التوصيل</h4><div class="value">12</div></div>
+      <div class="dash-card"><h4>السائقين النشطين</h4><div class="value">5</div></div>
+      <div class="dash-card"><h4>متوسط وقت التوصيل</h4><div class="value">28 د</div></div>
+    </div>
+    <table class="data-table">
+      <tr><th>الطلب</th><th>العنوان</th><th>السائق</th><th>الحالة</th><th>التوقيت</th></tr>
+      <tr><td>#1025</td><td>القاهرة - مدينة نصر</td><td>🚗 علي</td><td><span style="color:#f59e0b;">🚚 في الطريق</span></td><td>15 دقيقة</td></tr>
+      <tr><td>#1028</td><td>الجيزة - الدقي</td><td>🚗 أحمد</td><td><span style="color:#22c55e;">✓ تم التسليم</span></td><td>منذ 5 دقائق</td></tr>
+      <tr><td>#1029</td><td>القاهرة - المعادي</td><td>🚗 سارة</td><td><span style="color:#3b82f6;">📦 جاري التحميل</span></td><td>قريباً</td></tr>
+    </table>
+  </div>`;
+}
+
+function getRentalContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#c0392b;margin-bottom:20px;">🔑 إدارة التأجير</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px;">
+      <div class="dash-card"><h4>إجمالي الأصول</h4><div class="value">45</div></div>
+      <div class="dash-card"><h4>مؤجر حالياً</h4><div class="value">32</div></div>
+      <div class="dash-card"><h4>متاح</h4><div class="value">13</div></div>
+      <div class="dash-card"><h4>إيرادات الشهر</h4><div class="value">12,500 ج</div></div>
+    </div>
+    <table class="data-table">
+      <tr><th>الأصل</th><th>العميل</th><th>تاريخ البدء</th><th>تاريخ الانتهاء</th><th>الحالة</th></tr>
+      <tr><td>🚗 سيارة تويوتا</td><td>شركة النيل</td><td>2026-01-01</td><td>2026-06-30</td><td><span style="color:#22c55e;">● مؤجر</span></td></tr>
+      <tr><td>🏢 مكتب 205</td><td>مؤسسة الأمل</td><td>2026-03-15</td><td>2027-03-14</td><td><span style="color:#22c55e;">● مؤجر</span></td></tr>
+      <tr><td>🖥️ طابعة ليزر</td><td>-</td><td>-</td><td>-</td><td><span style="color:#94a3b8;">○ متاح</span></td></tr>
+    </table>
+  </div>`;
+}
+
+function getHRContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#2980b9;margin-bottom:20px;">👥 الموارد البشرية</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px;">
+      <div class="dash-card"><h4>إجمالي الموظفين</h4><div class="value">24</div></div>
+      <div class="dash-card"><h4>حاضر اليوم</h4><div class="value">22</div></div>
+      <div class="dash-card"><h4>في إجازة</h4><div class="value">2</div></div>
+      <div class="dash-card"><h4>الوظائف الشاغرة</h4><div class="value">3</div></div>
+    </div>
+    <table class="data-table">
+      <tr><th>الموظف</th><th>القسم</th><th>المنصب</th><th>الحضور</th><th>الراتب</th></tr>
+      <tr><td>👤 أحمد محمود</td><td>المبيعات</td><td>مدير</td><td><span style="color:#22c55e;">● حاضر</span></td><td>8,000 ج</td></tr>
+      <tr><td>👤 سارة علي</td><td>المحاسبة</td><td>محاسب</td><td><span style="color:#22c55e;">● حاضر</span></td><td>5,500 ج</td></tr>
+      <tr><td>👤 محمد خالد</td><td>المستودع</td><td>مشرف</td><td><span style="color:#ef4444;">● غائب</span></td><td>4,000 ج</td></tr>
+      <tr><td>👤 فاطمة حسن</td><td>خدمة العملاء</td><td>ممثل</td><td><span style="color:#22c55e;">● حاضر</span></td><td>3,500 ج</td></tr>
+    </table>
+  </div>`;
+}
+
+function getPayrollContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#27ae60;margin-bottom:20px;">💰 إدارة الرواتب</h2>
+    <div style="display:flex;gap:15px;margin-bottom:20px;">
+      <div class="dash-card" style="flex:1;"><h4>إجمالي الرواتب</h4><div class="value">85,500 ج</div></div>
+      <div class="dash-card" style="flex:1;"><h4>التأمينات</h4><div class="value">12,800 ج</div></div>
+      <div class="dash-card" style="flex:1;"><h4>الضرائب</h4><div class="value">8,550 ج</div></div>
+    </div>
+    <table class="data-table">
+      <tr><th>الموظف</th><th>الراتب الأساسي</th><th>البدلات</th><th>الخصومات</th><th>الصافي</th><th>الحالة</th></tr>
+      <tr><td>أحمد محمود</td><td>8,000</td><td>1,200</td><td>800</td><td>8,400</td><td><span style="color:#22c55e;">✓ تم الصرف</span></td></tr>
+      <tr><td>سارة علي</td><td>5,500</td><td>800</td><td>550</td><td>5,750</td><td><span style="color:#22c55e;">✓ تم الصرف</span></td></tr>
+      <tr><td>محمد خالد</td><td>4,000</td><td>500</td><td>400</td><td>4,100</td><td><span style="color:#f59e0b;">⏳ قيد المعالجة</span></td></tr>
+    </table>
+    <button style="margin-top:20px;padding:12px 30px;background:#27ae60;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:16px;">📊 إنشاء كشف الرواتب</button>
+  </div>`;
+}
+
+function getAccountingContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#2c3e50;margin-bottom:20px;">📊 الدفاتر المحاسبية</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px;">
+      <div class="dash-card"><h4>الأصول</h4><div class="value">245,000 ج</div></div>
+      <div class="dash-card"><h4>الخصوم</h4><div class="value">120,000 ج</div></div>
+      <div class="dash-card"><h4>حقوق الملكية</h4><div class="value">125,000 ج</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="dash-card">
+        <h4 style="color:#22c55e;margin-bottom:15px;">📈 الإيرادات</h4>
+        <table class="data-table">
+          <tr><th>البيان</th><th>المبلغ</th></tr>
+          <tr><td>مبيعات نقدية</td><td>45,000</td></tr>
+          <tr><td>مبيعات آجلة</td><td>28,000</td></tr>
+          <tr><td>إيرادات تأجير</td><td>12,500</td></tr>
+        </table>
+      </div>
+      <div class="dash-card">
+        <h4 style="color:#ef4444;margin-bottom:15px;">📉 المصروفات</h4>
+        <table class="data-table">
+          <tr><th>البيان</th><th>المبلغ</th></tr>
+          <tr><td>رواتب</td><td>85,500</td></tr>
+          <tr><td>إيجار</td><td>15,000</td></tr>
+          <tr><td>مرافق</td><td>4,500</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ===== PHASE 3: CRM APPS =====
+
+function getCustomersContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#3498db;margin-bottom:20px;">👤 قاعدة العملاء</h2>
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <button style="padding:10px 20px;background:#3498db;color:#fff;border:none;border-radius:8px;cursor:pointer;">➕ عميل جديد</button>
+      <button style="padding:10px 20px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">📤 تصدير</button>
+    </div>
+    <table class="data-table">
+      <tr><th>العميل</th><th>الهاتف</th><th>الطلبات</th><th>إجمالي المشتريات</th><th>التصنيف</th></tr>
+      <tr><td>👤 أحمد محمد</td><td>0100-123-4567</td><td>24</td><td>3,450 ج</td><td><span style="color:#f59e0b;">⭐⭐⭐ ذهبي</span></td></tr>
+      <tr><td>👤 سارة علي</td><td>0101-234-5678</td><td>18</td><td>2,800 ج</td><td><span style="color:#94a3b8;">⭐⭐ فضي</span></td></tr>
+      <tr><td>👤 محمد خالد</td><td>0102-345-6789</td><td>8</td><td>950 ج</td><td><span style="color:#cd7f32;">⭐ برونزي</span></td></tr>
+      <tr><td>👤 فاطمة حسن</td><td>0103-456-7890</td><td>32</td><td>5,200 ج</td><td><span style="color:#f59e0b;">⭐⭐⭐ ذهبي</span></td></tr>
+    </table>
+    <div style="margin-top:20px;padding:15px;background:rgba(255,255,255,.05);border-radius:10px;">
+      <h4 style="color:#3498db;margin-bottom:10px;">📊 تحليل العملاء</h4>
+      <div class="bar-chart" style="height:120px;">
+        ${[30,45,25,60,40,55,35].map(v => `<div class="bar" style="height:${v}%"></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function getLoyaltyContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#f39c12;margin-bottom:20px;">⭐ برنامج الولاء</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px;">
+      <div class="dash-card"><h4>الأعضاء النشطين</h4><div class="value">156</div></div>
+      <div class="dash-card"><h4>النقاط الموزعة</h4><div class="value">45,800</div></div>
+      <div class="dash-card"><h4>النقاط المستبدلة</h4><div class="value">12,300</div></div>
+    </div>
+    <div style="background:rgba(255,255,255,.05);padding:20px;border-radius:10px;margin-bottom:15px;">
+      <h4 style="color:#f39c12;margin-bottom:15px;">🏆 مستويات الولاء</h4>
+      <div style="display:flex;gap:15px;">
+        <div style="flex:1;text-align:center;padding:15px;background:rgba(205,127,50,.2);border-radius:8px;">
+          <div style="font-size:32px;">🥉</div>
+          <div style="color:#cd7f32;font-weight:bold;">برونزي</div>
+          <div style="color:#94a3b8;font-size:12px;">0 - 1,000 نقطة</div>
+        </div>
+        <div style="flex:1;text-align:center;padding:15px;background:rgba(192,192,192,.2);border-radius:8px;">
+          <div style="font-size:32px;">🥈</div>
+          <div style="color:#c0c0c0;font-weight:bold;">فضي</div>
+          <div style="color:#94a3b8;font-size:12px;">1,001 - 5,000 نقطة</div>
+        </div>
+        <div style="flex:1;text-align:center;padding:15px;background:rgba(255,215,0,.2);border-radius:8px;">
+          <div style="font-size:32px;">🥇</div>
+          <div style="color:#ffd700;font-weight:bold;">ذهبي</div>
+          <div style="color:#94a3b8;font-size:12px;">5,001+ نقطة</div>
+        </div>
+      </div>
+    </div>
+    <button style="padding:12px 30px;background:#f39c12;color:#fff;border:none;border-radius:8px;cursor:pointer;">✨ إنشاء حملة ولاء جديدة</button>
+  </div>`;
+}
+
+function getPromotionsContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#e74c3c;margin-bottom:20px;">🎯 الحملات التسويقية</h2>
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <button style="padding:10px 20px;background:#e74c3c;color:#fff;border:none;border-radius:8px;cursor:pointer;">➕ حملة جديدة</button>
+      <button style="padding:10px 20px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">📧 بريد إلكتروني</button>
+      <button style="padding:10px 20px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">💬 واتساب</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+      <div class="dash-card">
+        <h4 style="color:#e74c3c;">🔥 خصم الصيف 30%</h4>
+        <p style="color:#94a3b8;font-size:13px;margin:10px 0;">خصم 30% على جميع المشروبات الباردة</p>
+        <div style="display:flex;justify-content:space-between;color:#94a3b8;font-size:12px;">
+          <span>📅 2026-06-01 → 2026-08-31</span>
+          <span>👁️ 1,245 مشاهدة</span>
+        </div>
+      </div>
+      <div class="dash-card">
+        <h4 style="color:#22c55e;">🎁 اشترِ 2 واحصل على 1</h4>
+        <p style="color:#94a3b8;font-size:13px;margin:10px 0;">عرض خاص على الحلويات</p>
+        <div style="display:flex;justify-content:space-between;color:#94a3b8;font-size:12px;">
+          <span>📅 2026-05-15 → 2026-05-30</span>
+          <span>👁️ 856 مشاهدة</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function getWhatsAppContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#25d366;margin-bottom:20px;">💬 ربط واتساب</h2>
+    <div style="background:rgba(255,255,255,.05);padding:20px;border-radius:10px;margin-bottom:20px;">
+      <h4 style="color:#25d366;margin-bottom:15px;">🔗 حالة الربط</h4>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px;">
+        <div style="width:12px;height:12px;background:#22c55e;border-radius:50%;"></div>
+        <span style="color:#fff;">متصل - رقم: +20 100 123 4567</span>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button style="padding:10px 20px;background:#25d366;color:#fff;border:none;border-radius:8px;cursor:pointer;">📤 إرسال رسالة</button>
+        <button style="padding:10px 20px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">🤖 إعداد بوت</button>
+      </div>
+    </div>
+    <table class="data-table">
+      <tr><th>الوقت</th><th>العميل</th><th>الرسالة</th><th>الحالة</th></tr>
+      <tr><td>10:30</td><td>أحمد محمد</td><td>مرحباً، هل العرض متوفر؟</td><td><span style="color:#22c55e;">✓ تم الرد</span></td></tr>
+      <tr><td>10:15</td><td>سارة علي</td><td>أريد حجز طاولة</td><td><span style="color:#f59e0b;">⏳ قيد الانتظار</span></td></tr>
+    </table>
+  </div>`;
+}
+
+function getEmailContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#e67e22;margin-bottom:20px;">📧 حملات البريد</h2>
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <button style="padding:10px 20px;background:#e67e22;color:#fff;border:none;border-radius:8px;cursor:pointer;">✉️ رسالة جديدة</button>
+      <button style="padding:10px 20px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;">📋 قوالب</button>
+    </div>
+    <div class="dash-card" style="margin-bottom:15px;">
+      <h4 style="margin-bottom:10px;">📊 إحصائيات البريد</h4>
+      <div style="display:flex;gap:30px;">
+        <div><span style="color:#fff;font-size:24px;font-weight:bold;">1,240</span><div style="color:#94a3b8;font-size:12px;">مرسل</div></div>
+        <div><span style="color:#22c55e;font-size:24px;font-weight:bold;">68%</span><div style="color:#94a3b8;font-size:12px;">مفتوح</div></div>
+        <div><span style="color:#3b82f6;font-size:24px;font-weight:bold;">12%</span><div style="color:#94a3b8;font-size:12px;">نقر</div></div>
+      </div>
+    </div>
+    <table class="data-table">
+      <tr><th>الحملة</th><th>التاريخ</th><th>المرسل</th><th>المفتوح</th><th>النقر</th></tr>
+      <tr><td>🎉 عرض الأسبوع</td><td>2026-05-01</td><td>1,200</td><td>780 (65%)</td><td>145 (12%)</td></tr>
+      <tr><td>🆕 منتج جديد</td><td>2026-04-15</td><td>950</td><td>620 (65%)</td><td>110 (12%)</td></tr>
+    </table>
+  </div>`;
+}
+
+// ===== PHASE 4: ADVANCED APPS =====
+
+function getAnalyticsContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#9b59b6;margin-bottom:20px;">📈 تحليلات ذكاء الأعمال</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px;">
+      <div class="dash-card"><h4>معدل التحويل</h4><div class="value">3.2%</div><div class="change">▲ 0.5%</div></div>
+      <div class="dash-card"><h4>متوسط قيمة الطلب</h4><div class="value">145 ج</div><div class="change">▲ 12%</div></div>
+      <div class="dash-card"><h4>قيمة العميل</h4><div class="value">1,240 ج</div><div class="change">▲ 8%</div></div>
+      <div class="dash-card"><h4>معدل الاحتفاظ</h4><div class="value">78%</div><div class="change down">▼ 2%</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:15px;">
+      <div class="dash-card">
+        <h4 style="margin-bottom:15px;">📊 المبيعات الشهرية</h4>
+        <div class="bar-chart" style="height:180px;">
+          ${[40,55,45,70,60,85,75,90,80,95,88,100].map(v => `<div class="bar" style="height:${v}%"></div>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-around;margin-top:10px;color:#94a3b8;font-size:10px;">
+          <span>يناير</span><span>فبراير</span><span>مارس</span><span>أبريل</span><span>مايو</span><span>يونيو</span>
+          <span>يوليو</span><span>أغسطس</span><span>سبتمبر</span><span>أكتوبر</span><span>نوفمبر</span><span>ديسمبر</span>
+        </div>
+      </div>
+      <div class="dash-card">
+        <h4 style="margin-bottom:15px;">🎯 توزيع المبيعات</h4>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div><div style="display:flex;justify-content:space-between;color:#94a3b8;font-size:12px;margin-bottom:4px;"><span>المشروبات</span><span>45%</span></div><div style="height:8px;background:#333;border-radius:4px;"><div style="width:45%;height:100%;background:#e95420;border-radius:4px;"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;color:#94a3b8;font-size:12px;margin-bottom:4px;"><span>الأطعمة</span><span>35%</span></div><div style="height:8px;background:#333;border-radius:4px;"><div style="width:35%;height:100%;background:#3498db;border-radius:4px;"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;color:#94a3b8;font-size:12px;margin-bottom:4px;"><span>الحلويات</span><span>20%</span></div><div style="height:8px;background:#333;border-radius:4px;"><div style="width:20%;height:100%;background:#f39c12;border-radius:4px;"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function getAIToolsContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#e91e63;margin-bottom:20px;">🤖 أدوات الذكاء الاصطناعي</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+      <div class="dash-card">
+        <h4 style="color:#e91e63;margin-bottom:15px;">🔮 توقعات المبيعات</h4>
+        <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin-bottom:15px;">النموذج يتوقع زيادة المبيعات بنسبة 15% الشهر القادم بناءً على البيانات التاريخية.</p>
+        <div style="padding:10px;background:rgba(233,84,32,.1);border-radius:8px;">
+          <div style="color:#e95420;font-weight:bold;">الشهر القادم: +15%</div>
+          <div style="color:#94a3b8;font-size:12px;">الثقة: 87%</div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <h4 style="color:#e91e63;margin-bottom:15px;">💡 توصيات المنتجات</h4>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="padding:8px;background:rgba(255,255,255,.05);border-radius:6px;color:#cbd5e1;font-size:13px;">📈 زيادة مخزون القهوة 20%</div>
+          <div style="padding:8px;background:rgba(255,255,255,.05);border-radius:6px;color:#cbd5e1;font-size:13px;">📉 تخفيض سعر الكيك 10%</div>
+          <div style="padding:8px;background:rgba(255,255,255,.05);border-radius:6px;color:#cbd5e1;font-size:13px;">🆕 إضافة عصير برتقال طبيعي</div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-card" style="margin-top:15px;">
+      <h4 style="color:#e91e63;margin-bottom:15px;">📝 مساعد المحتوى</h4>
+      <textarea style="width:100%;height:100px;background:#0f172a;border:1px solid rgba(255,255,255,.1);color:#e2e8f0;padding:10px;border-radius:8px;resize:none;" placeholder="اكتب وصفاً للمنتج وسيساعدك AI في تحسينه..."></textarea>
+      <button style="margin-top:10px;padding:10px 20px;background:#e91e63;color:#fff;border:none;border-radius:8px;cursor:pointer;">✨ تحسين بالذكاء الاصطناعي</button>
+    </div>
+  </div>`;
+}
+
+function getMultiWarehouseContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#607d8b;margin-bottom:20px;">🏭 إدارة المستودعات المتعددة</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px;">
+      <div class="dash-card">
+        <h4>🏭 القاهرة - الرئيسي</h4>
+        <div style="color:#22c55e;font-size:14px;margin-top:8px;">● نشط</div>
+        <div style="color:#94a3b8;font-size:12px;margin-top:5px;">450 منتج | 12 موظف</div>
+      </div>
+      <div class="dash-card">
+        <h4>🏭 الإسكندرية</h4>
+        <div style="color:#22c55e;font-size:14px;margin-top:8px;">● نشط</div>
+        <div style="color:#94a3b8;font-size:12px;margin-top:5px;">180 منتج | 5 موظفين</div>
+      </div>
+      <div class="dash-card">
+        <h4>🏭 الجيزة</h4>
+        <div style="color:#f59e0b;font-size:14px;margin-top:8px;">⚠ صيانة</div>
+        <div style="color:#94a3b8;font-size:12px;margin-top:5px;">95 منتج | 3 موظفين</div>
+      </div>
+    </div>
+    <table class="data-table">
+      <tr><th>المنتج</th><th>القاهرة</th><th>الإسكندرية</th><th>الجيزة</th><th>الإجمالي</th></tr>
+      <tr><td>☕ قهوة</td><td>120</td><td>45</td><td>15</td><td>180</td></tr>
+      <tr><td>🍫 شوكولاتة</td><td>80</td><td>30</td><td>10</td><td>120</td></tr>
+      <tr><td>🍵 شاي</td><td>60</td><td>25</td><td>8</td><td>93</td></tr>
+    </table>
+  </div>`;
+}
+
+function getMarketplaceContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#ff5722;margin-bottom:20px;">🛍️ API Marketplace</h2>
+    <div style="background:rgba(255,255,255,.05);padding:20px;border-radius:10px;margin-bottom:20px;">
+      <h4 style="color:#ff5722;margin-bottom:10px;">🔑 مفتاح API</h4>
+      <div style="display:flex;gap:10px;">
+        <input type="text" value="mx_live_abc123xyz789" readonly style="flex:1;padding:10px;background:#0f172a;border:1px solid rgba(255,255,255,.1);color:#94a3b8;border-radius:8px;">
+        <button style="padding:10px 20px;background:#ff5722;color:#fff;border:none;border-radius:8px;cursor:pointer;">🔄 تجديد</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+      <div class="dash-card">
+        <h4 style="margin-bottom:10px;">📡 نقاط النهاية المتاحة</h4>
+        <div style="font-family:monospace;font-size:12px;color:#94a3b8;line-height:1.8;">
+          <div><span style="color:#22c55e;">GET</span> /api/v1/products</div>
+          <div><span style="color:#22c55e;">GET</span> /api/v1/orders</div>
+          <div><span style="color:#f59e0b;">POST</span> /api/v1/orders</div>
+          <div><span style="color:#ef4444;">DELETE</span> /api/v1/orders/:id</div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <h4 style="margin-bottom:10px;">📊 استخدام API</h4>
+        <div style="text-align:center;">
+          <div style="font-size:36px;color:#ff5722;font-weight:bold;">8,450</div>
+          <div style="color:#94a3b8;font-size:12px;">طلب هذا الشهر</div>
+          <div style="margin-top:10px;color:#22c55e;font-size:14px;">85% من الحد المسموح</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function getMobileSyncContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#3f51b5;margin-bottom:20px;">📱 مزامنة الهاتف</h2>
+    <div style="text-align:center;padding:40px;">
+      <div style="font-size:64px;margin-bottom:20px;">📱💻</div>
+      <h3 style="color:#fff;margin-bottom:15px;">مزامنة فورية عبر جميع الأجهزة</h3>
+      <p style="color:#94a3b8;margin-bottom:25px;">البيانات تُحدث تلقائياً على الهاتف والكمبيوتر والتابلت</p>
+      <div style="display:flex;gap:20px;justify-content:center;margin-bottom:30px;">
+        <div style="padding:20px;background:rgba(255,255,255,.05);border-radius:12px;">
+          <div style="font-size:32px;">🤖</div>
+          <div style="color:#cbd5e1;font-size:13px;margin-top:8px;">Android</div>
+          <div style="color:#22c55e;font-size:12px;">● متصل</div>
+        </div>
+        <div style="padding:20px;background:rgba(255,255,255,.05);border-radius:12px;">
+          <div style="font-size:32px;">🍎</div>
+          <div style="color:#cbd5e1;font-size:13px;margin-top:8px;">iOS</div>
+          <div style="color:#22c55e;font-size:12px;">● متصل</div>
+        </div>
+      </div>
+      <button style="padding:12px 30px;background:#3f51b5;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:16px;">🔗 ربط جهاز جديد</button>
+    </div>
+  </div>`;
+}
+
+// ===== UTILITIES =====
+
+function getConverterContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#009688;margin-bottom:20px;">🔄 محول الوحدات</h2>
+    <div style="max-width:500px;margin:0 auto;">
+      <div class="form-group">
+        <label>الفئة</label>
+        <select id="conv-cat-${winId}" onchange="updateConv('${winId}')" style="width:100%;padding:12px;background:#1e293b;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;">
+          <option>الطول</option><option>الوزن</option><option>درجة الحرارة</option><option>السرعة</option><option>البيانات</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:20px;">
+        <input type="number" id="conv-in-${winId}" placeholder="القيمة" style="flex:1;padding:12px;background:#1e293b;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;" oninput="doConvert('${winId}')">
+        <select id="conv-from-${winId}" style="padding:12px;background:#1e293b;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;" onchange="doConvert('${winId}')"></select>
+        <span style="color:#fff;font-size:20px;">➜</span>
+        <select id="conv-to-${winId}" style="padding:12px;background:#1e293b;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;" onchange="doConvert('${winId}')"></select>
+      </div>
+      <div id="conv-out-${winId}" style="text-align:center;font-size:36px;color:#e95420;font-weight:bold;"></div>
+    </div>
+  </div>`;
+}
+
+function getPasswordContent(winId) {
+  return `<div style="padding:20px;text-align:center;">
+    <h2 style="color:#ff5722;margin-bottom:20px;">🔐 مولد كلمات المرور</h2>
+    <div style="max-width:500px;margin:0 auto;">
+      <div style="margin-bottom:20px;">
+        <label style="color:#94a3b8;display:block;margin-bottom:10px;">الطول: <span id="pass-len-val-${winId}">16</span></label>
+        <input type="range" id="pass-len-${winId}" min="4" max="64" value="16" style="width:100%;" oninput="document.getElementById('pass-len-val-${winId}').textContent=this.value">
+      </div>
+      <div style="display:flex;gap:15px;justify-content:center;margin-bottom:25px;flex-wrap:wrap;">
+        <label style="color:#e2e8f0;"><input type="checkbox" id="pass-up-${winId}" checked style="margin-left:5px;"> حروف كبيرة</label>
+        <label style="color:#e2e8f0;"><input type="checkbox" id="pass-low-${winId}" checked style="margin-left:5px;"> حروف صغيرة</label>
+        <label style="color:#e2e8f0;"><input type="checkbox" id="pass-num-${winId}" checked style="margin-left:5px;"> أرقام</label>
+        <label style="color:#e2e8f0;"><input type="checkbox" id="pass-sym-${winId}" style="margin-left:5px;"> رموز</label>
+      </div>
+      <button onclick="genPassword('${winId}')" style="padding:15px 40px;background:#ff5722;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:18px;margin-bottom:20px;">🎲 إنشاء كلمة مرور</button>
+      <div id="pass-out-${winId}" style="padding:20px;background:#0f172a;border-radius:10px;color:#22c55e;font-family:monospace;font-size:20px;word-break:break-all;cursor:pointer;" onclick="navigator.clipboard.writeText(this.textContent);alert('تم النسخ!')">اضغط "إنشاء" للحصول على كلمة مرور</div>
+    </div>
+  </div>`;
+}
+
+function getQRCodeContent(winId) {
+  return `<div style="padding:20px;text-align:center;">
+    <h2 style="color:#000;margin-bottom:20px;">▣ مولد QR Code</h2>
+    <div style="max-width:500px;margin:0 auto;">
+      <input type="text" id="qr-in-${winId}" placeholder="أدخل النص أو الرابط..." style="width:100%;padding:12px;background:#1e293b;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;margin-bottom:15px;">
+      <button onclick="genQR('${winId}')" style="padding:12px 30px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:16px;">▣ إنشاء QR Code</button>
+      <canvas id="qr-${winId}" style="margin-top:25px;background:#fff;padding:15px;border-radius:12px;display:none;"></canvas>
+    </div>
+  </div>`;
+}
+
+function getStopwatchContent(winId) {
+  return `<div style="text-align:center;padding:50px;">
+    <div id="sw-display-${winId}" style="font-size:64px;color:#e95420;font-family:monospace;direction:ltr;">00:00:00</div>
+    <div style="margin-top:40px;display:flex;gap:15px;justify-content:center;">
+      <button onclick="swStart('${winId}')" style="padding:12px 30px;background:#22c55e;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:16px;">▶ بدء</button>
+      <button onclick="swStop('${winId}')" style="padding:12px 30px;background:#ef4444;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:16px;">⏹ إيقاف</button>
+      <button onclick="swReset('${winId}')" style="padding:12px 30px;background:#334155;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:16px;">↺ تصفير</button>
+    </div>
+    <div id="sw-laps-${winId}" style="margin-top:30px;text-align:right;max-width:300px;margin-left:auto;margin-right:auto;"></div>
+  </div>`;
+}
+
+function getGamesContent(winId) {
+  return `<div style="padding:20px;">
+    <h2 style="color:#673ab7;margin-bottom:20px;">🎮 الألعاب</h2>
+    <div class="app-grid">
+      <div class="app-card" onclick="openGame('${winId}','snake')">
+        <div class="a-icon">🐍</div>
+        <div class="a-name">الثعبان</div>
+        <div class="a-desc">كلاسيكية</div>
+      </div>
+      <div class="app-card" onclick="openGame('${winId}','memory')">
+        <div class="a-icon">🧠</div>
+        <div class="a-name">الذاكرة</div>
+        <div class="a-desc">طابق الأزواج</div>
+      </div>
+      <div class="app-card" onclick="openGame('${winId}','tictactoe')">
+        <div class="a-icon">⭕</div>
+        <div class="a-name">إكس أو</div>
+        <div class="a-desc">لاعبين</div>
+      </div>
+      <div class="app-card" onclick="openGame('${winId}','chess')">
+        <div class="a-icon">♟️</div>
+        <div class="a-name">الشطرنج</div>
+        <div class="a-desc">استراتيجية</div>
+      </div>
+    </div>
+    <div id="game-area-${winId}" style="margin-top:20px;text-align:center;"></div>
+  </div>`;
+}
+
+// ==================== APP LOGIC ====================
+
+function initApp(appId, winId) {
+  switch(appId) {
+    case 'dashboard': renderDashboardModules(winId); break;
+    case 'clock': initClock(winId); break;
+    case 'calendar': initCalendar(winId); break;
+    case 'notes': renderNotes(winId); break;
+    case 'converter': updateConv(winId); break;
+  }
+}
+
+// ===== DASHBOARD =====
+function renderDashboardModules(winId) {
+  const panel = document.getElementById('dash-modules-' + winId);
+  if (!panel) return;
+  const activeModules = ALL_APPS.filter(a => featureFlags[a.id] && a.phase <= PLANS[currentPlan].maxPhase);
+  panel.innerHTML = activeModules.map(m => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);">
+      <span style="color:#cbd5e1;font-size:13px;">${m.icon} ${m.name}</span>
+      <span style="color:#22c55e;font-size:12px;">● نشط</span>
+    </div>
+  `).join('');
+}
+
+// ===== FILES =====
+function fmAction(winId, action) {
+  if (action === 'new') alert('إنشاء ملف جديد (محاكاة)');
+  if (action === 'folder') alert('إنشاء مجلد جديد (محاكاة)');
+  if (action === 'upload') alert('رفع ملف (محاكاة)');
+}
+
+// ===== TERMINAL =====
+function handleTerminal(e, winId) {
+  if (e.key !== 'Enter') return;
+  const input = document.getElementById('term-input-' + winId);
+  const cmd = input.value.trim();
+  const out = document.getElementById('term-output-' + winId);
+  out.textContent += '\n$ ' + cmd + '\n' + execCmd(cmd) + '\n';
+  input.value = '';
+  document.getElementById('term-' + winId).scrollTop = document.getElementById('term-' + winId).scrollHeight;
+}
+function execCmd(cmd) {
+  const parts = cmd.split(' ');
+  switch(parts[0]) {
+    case 'help': return 'الأوامر: help, ls, plan, role, flags, clear, calc, about';
+    case 'ls': return 'Desktop Documents Downloads Music Pictures Videos';
+    case 'plan': return 'الخطة: ' + PLANS[currentPlan].name + ' | العمولة: ' + (PLANS[currentPlan].commission * 100) + '%';
+    case 'role': return 'الدور: ' + ROLES[currentRole].name;
+    case 'flags': return Object.entries(featureFlags).filter(([k,v]) => v).map(([k]) => k).join(', ');
+    case 'clear': setTimeout(() => { document.getElementById('term-output-' + Object.keys(windows).pop()).textContent = ''; }, 10); return '';
+    case 'calc': try { return eval(parts.slice(1).join(' ')); } catch(e) { return 'خطأ'; }
+    case 'about': return 'MesterX Web OS v2.0 - SaaS ERP Platform';
+    case '': return '';
+    default: return 'أمر غير معروف: ' + parts[0];
+  }
+}
+
+// ===== TEXT EDITOR =====
+function teSave(winId) {
+  const content = document.getElementById('te-' + winId).value;
+  const blob = new Blob([content], {type: 'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'document.txt';
+  a.click();
+}
+function teLoad(winId) {
+  alert('فتح ملف (محاكاة - يتطلب File API)');
+}
+
+// ===== CALCULATOR =====
+let calcState = {};
+function calcInput(winId, key) {
+  const disp = document.getElementById('calc-disp-' + winId);
+  if (!calcState[winId]) calcState[winId] = '';
+  if (key === 'C') { calcState[winId] = ''; disp.textContent = '0'; }
+  else if (key === '⌫') { calcState[winId] = calcState[winId].slice(0, -1); disp.textContent = calcState[winId] || '0'; }
+  else if (key === '=') { try { const res = eval(calcState[winId]); disp.textContent = res; calcState[winId] = String(res); } catch { disp.textContent = 'Error'; } }
+  else { calcState[winId] += key; disp.textContent = calcState[winId]; }
+}
+
+// ===== SCI CALC =====
+let sciState = {};
+function sciCalc(winId, key) {
+  const disp = document.getElementById('sci-disp-' + winId);
+  if (!sciState[winId]) sciState[winId] = '';
+  if (key === 'C') { sciState[winId] = ''; disp.textContent = '0'; }
+  else if (key === '=') {
+    try {
+      let expr = sciState[winId];
+      expr = expr.replace(/sin\(/g, 'Math.sin(').replace(/cos\(/g, 'Math.cos(').replace(/tan\(/g, 'Math.tan(')
+        .replace(/log\(/g, 'Math.log10(').replace(/ln\(/g, 'Math.log(').replace(/sqrt\(/g, 'Math.sqrt(')
+        .replace(/pow\(/g, 'Math.pow(').replace(/abs\(/g, 'Math.abs(').replace(/pi/g, 'Math.PI').replace(/e/g, 'Math.E');
+      const res = eval(expr);
+      disp.textContent = res; sciState[winId] = String(res);
+    } catch { disp.textContent = 'Error'; }
+  }
+  else if (['sin','cos','tan','log','ln','sqrt','pow','abs'].includes(key)) { sciState[winId] += key + '('; disp.textContent = sciState[winId]; }
+  else if (key === 'pi') { sciState[winId] += 'pi'; disp.textContent = sciState[winId]; }
+  else if (key === 'fact') { const n = parseInt(eval(sciState[winId]) || 0); let f = 1; for(let i = 2; i <= n; i++) f *= i; disp.textContent = f; sciState[winId] = String(f); }
+  else { sciState[winId] += key; disp.textContent = sciState[winId]; }
+}
+
+// ===== SETTINGS =====
+function showSettingTab(winId, tab) {
+  const panel = document.getElementById('settings-panel-' + winId);
+  const canManage = ROLES[currentRole].canActivateModules;
+
+  if (tab === 'general') {
+    panel.innerHTML = `
+      <div class="form-group"><label>اسم الشركة</label><input type="text" value="${currentTenant?.name || ''}" id="set-company-${winId}"></div>
+      <div class="form-group"><label>البريد الإلكتروني</label><input type="email" value="${currentTenant?.email || ''}"></div>
+      <div class="form-group"><label>الخطة الحالية</label><input type="text" value="${PLANS[currentPlan].name}" readonly style="background:rgba(255,255,255,.05);"></div>
+      <div class="form-group"><label>نسبة العمولة</label><input type="text" value="${(PLANS[currentPlan].commission * 100)}%" readonly style="background:rgba(255,255,255,.05);"></div>
+      <button onclick="saveSettings('${winId}')" style="padding:10px 24px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;">💾 حفظ الإعدادات</button>
+    `;
+  }
+  if (tab === 'company') {
+    panel.innerHTML = `
+      <div class="form-group"><label>عنوان الشركة</label><input type="text" placeholder="القاهرة، مصر"></div>
+      <div class="form-group"><label>رقم التسجيل الضريبي</label><input type="text" placeholder="123-456-789"></div>
+      <div class="form-group"><label>الهاتف</label><input type="text" placeholder="+20 100 123 4567"></div>
+      <button style="padding:10px 24px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;">💾 حفظ</button>
+    `;
+  }
+  if (tab === 'modules' && canManage) {
+    panel.innerHTML = '<h4 style="color:#e95420;margin-bottom:15px;">🔌 إدارة الوحدات</h4>' +
+      ALL_APPS.map(app => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(255,255,255,.05);border-radius:8px;margin-bottom:8px;">
+          <div><span style="font-size:20px;margin-left:8px;">${app.icon}</span><span style="color:#e2e8f0;">${app.name}</span><span style="color:#94a3b8;font-size:12px;margin-right:8px;">(مرحلة ${app.phase})</span></div>
+          <div class="toggle ${featureFlags[app.id] ? 'active' : ''}" onclick="toggleModule('${app.id}')">
+            <div class="toggle-switch"></div>
+          </div>
+        </div>
+      `).join('');
+  }
+  if (tab === 'billing') {
+    panel.innerHTML = `
+      <div class="form-group"><label>الخطة الحالية</label><input type="text" value="${PLANS[currentPlan].name}" readonly></div>
+      <div class="form-group"><label>السعر الشهري</label><input type="text" value="${currentPlan === 'starter' ? '2,500' : currentPlan === 'business' ? '5,000' : '10,000'} ج.م" readonly></div>
+      <div class="form-group"><label>تاريخ التجديد</label><input type="text" value="2026-06-09" readonly></div>
+      <button style="padding:10px 24px;background:#22c55e;color:#fff;border:none;border-radius:8px;cursor:pointer;">⬆️ ترقية الخطة</button>
+    `;
+  }
+  if (tab === 'security') {
+    panel.innerHTML = `
+      <div class="form-group"><label>كلمة المرور الحالية</label><input type="password" placeholder="********"></div>
+      <div class="form-group"><label>كلمة المرور الجديدة</label><input type="password" placeholder="********"></div>
+      <div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" placeholder="********"></div>
+      <button style="padding:10px 24px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;">🔒 تغيير كلمة المرور</button>
+    `;
+  }
+}
+function toggleModule(appId) {
+  featureFlags[appId] = !featureFlags[appId];
+  localStorage.setItem('mesterx_flags', JSON.stringify(featureFlags));
+  renderStartMenu();
+  // Refresh settings if open
+  const settingsWin = Object.entries(windows).find(([id, w]) => w.appId === 'settings');
+  if (settingsWin) {
+    showSettingTab(settingsWin[0], 'modules');
+  }
+}
+function saveSettings(winId) {
+  const name = document.getElementById('set-company-' + winId)?.value;
+  if (name && currentTenant) {
+    currentTenant.name = name;
+    localStorage.setItem('mesterx_tenant', JSON.stringify(currentTenant));
+    document.getElementById('tenant-badge').textContent = 'شركة: ' + name;
+  }
+  alert('✓ تم حفظ الإعدادات');
+}
+
+// ===== CLOCK =====
+function initClock(winId) {
+  function upd() {
+    const n = new Date();
+    const el = document.getElementById('clk-main-' + winId);
+    if (el) el.textContent = n.toLocaleTimeString('en-GB');
+    const dateEl = document.getElementById('clk-date-' + winId);
+    if (dateEl) dateEl.textContent = n.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+  upd();
+  const iv = setInterval(upd, 1000);
+  if (windows[winId]) windows[winId].clockInterval = iv;
+}
+function setAlarm(winId) {
+  const time = prompt('أدخل وقت المنبه (HH:MM):');
+  if (time) {
+    const list = document.getElementById('alarms-' + winId);
+    if (list) {
+      list.innerHTML += `<div style="padding:10px;background:rgba(255,255,255,.05);border-radius:8px;margin-bottom:5px;color:#e2e8f0;display:flex;justify-content:space-between;"><span>⏰ ${time}</span><button onclick="this.parentElement.remove()" style="background:none;border:none;color:#ef4444;cursor:pointer;">✕</button></div>`;
+    }
+  }
+}
+function startTimer(winId) {
+  const min = parseInt(prompt('الدقائق:')) || 0;
+  const sec = parseInt(prompt('الثواني:')) || 0;
+  let total = min * 60 + sec;
+  const disp = document.getElementById('clk-main-' + winId);
+  const iv = setInterval(() => {
+    if (total <= 0) { clearInterval(iv); alert('⏰ انتهى الوقت!'); return; }
+    total--;
+    const mm = String(Math.floor(total / 60)).padStart(2, '0');
+    const ss = String(total % 60).padStart(2, '0');
+    if (disp) disp.textContent = `${mm}:${ss}`;
+  }, 1000);
+}
+
+// ===== CALENDAR =====
+let calDates = {};
+function initCalendar(winId) {
+  if (!calDates[winId]) calDates[winId] = new Date();
+  renderCalendar(winId);
+}
+function renderCalendar(winId) {
+  const d = calDates[winId];
+  const y = d.getFullYear(), m = d.getMonth();
+  const titleEl = document.getElementById('cal-title-' + winId);
+  if (titleEl) titleEl.textContent = new Date(y, m).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+  const grid = document.getElementById('cal-grid-' + winId);
+  if (!grid) return;
+  const first = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const weeks = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  grid.innerHTML = weeks.map(w => `<div style="text-align:center;color:#e95420;font-weight:bold;padding:10px;font-size:12px;">${w}</div>`).join('');
+  for (let i = 0; i < first; i++) grid.innerHTML += '<div></div>';
+  for (let i = 1; i <= days; i++) {
+    const isToday = i === new Date().getDate() && m === new Date().getMonth() && y === new Date().getFullYear();
+    grid.innerHTML += `<div style="text-align:center;padding:10px;background:${isToday ? '#e95420' : 'rgba(255,255,255,.05)'};border-radius:8px;cursor:pointer;color:${isToday ? '#fff' : '#e2e8f0'};font-size:14px;" onclick="alert('${i}/${m+1}/${y}')">${i}</div>`;
+  }
+}
+function changeMonth(winId, delta) {
+  calDates[winId].setMonth(calDates[winId].getMonth() + delta);
+  renderCalendar(winId);
+}
+
+// ===== NOTES =====
+let notesData = JSON.parse(localStorage.getItem('mesterx_notes')) || [];
+let activeNoteIdx = {};
+function renderNotes(winId) {
+  const list = document.getElementById('note-list-' + winId);
+  if (!list) return;
+  list.innerHTML = notesData.map((n, i) => `
+    <div style="padding:10px;background:rgba(255,255,255,.05);border-radius:8px;margin-bottom:5px;cursor:pointer;color:#e2e8f0;" onclick="openNote('${winId}',${i})">
+      <div style="font-weight:bold;font-size:13px;">${n.title || 'بدون عنوان'}</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:3px;">${n.body?.substring(0, 30) || ''}...</div>
+    </div>
+  `).join('') || '<div style="color:#94a3b8;text-align:center;padding:20px;">لا توجد ملاحظات</div>';
+}
+function openNote(winId, idx) {
+  activeNoteIdx[winId] = idx;
+  document.getElementById('note-title-' + winId).value = notesData[idx].title || '';
+  document.getElementById('note-body-' + winId).value = notesData[idx].body || '';
+}
+function newNote(winId) {
+  activeNoteIdx[winId] = null;
+  document.getElementById('note-title-' + winId).value = '';
+  document.getElementById('note-body-' + winId).value = '';
+}
+function saveNote(winId) {
+  const t = document.getElementById('note-title-' + winId).value || 'بدون عنوان';
+  const b = document.getElementById('note-body-' + winId).value;
+  if (activeNoteIdx[winId] !== null && activeNoteIdx[winId] !== undefined) {
+    notesData[activeNoteIdx[winId]] = { title: t, body: b };
+  } else {
+    notesData.push({ title: t, body: b });
+    activeNoteIdx[winId] = notesData.length - 1;
+  }
+  localStorage.setItem('mesterx_notes', JSON.stringify(notesData));
+  renderNotes(winId);
+}
+
+// ===== BROWSER =====
+function loadBrowser(winId) {
+  const url = document.getElementById('url-' + winId).value;
+  if (!url) return;
+  const frame = document.getElementById('frame-' + winId);
+  if (frame) frame.src = url.startsWith('http') ? url : 'https://' + url;
+}
+function browserNav(winId, action) {
+  const frame = document.getElementById('frame-' + winId);
+  if (!frame) return;
+  if (action === 'back') frame.contentWindow.history.back();
+  if (action === 'fwd') frame.contentWindow.history.forward();
+  if (action === 'reload') frame.src = frame.src;
+}
+
+// ===== POS =====
+let posCart = {};
+function addToCart(winId, item) {
+  if (!posCart[winId]) posCart[winId] = [];
+  posCart[winId].push(item);
+  const cartEl = document.getElementById('pos-cart-' + winId);
+  const totalEl = document.getElementById('pos-total-' + winId);
+  if (cartEl) {
+    cartEl.innerHTML = posCart[winId].map(i => `<div style="padding:8px;border-bottom:1px solid rgba(255,255,255,.1);color:#e2e8f0;font-size:13px;">${i}</div>`).join('');
+  }
+  if (totalEl) {
+    const total = posCart[winId].reduce((sum, i) => sum + parseInt(i.match(/\d+/)[0]), 0);
+    totalEl.textContent = total + ' ج.م';
+  }
+}
+function calcPOS(winId) {
+  const amt = parseFloat(document.getElementById('pos-calc-' + winId)?.value) || 0;
+  const commission = amt * PLANS[currentPlan].commission;
+  const net = amt - commission;
+  const res = document.getElementById('pos-result-' + winId);
+  if (res) res.innerHTML = `المبلغ: ${amt} ج | العمولة (${(PLANS[currentPlan].commission*100)}%): ${commission.toFixed(2)} ج | الصافي: ${net.toFixed(2)} ج`;
+}
+function checkout(winId) {
+  if (!posCart[winId] || posCart[winId].length === 0) { alert('السلة فارغة!'); return; }
+  alert('✓ تم إتمام البيع بنجاح!\nالعمولة: ' + (PLANS[currentPlan].commission * 100) + '%');
+  posCart[winId] = [];
+  document.getElementById('pos-cart-' + winId).innerHTML = '<div style="color:#94a3b8;text-align:center;padding:40px 0;">السلة فارغة</div>';
+  document.getElementById('pos-total-' + winId).textContent = '0 ج.م';
+}
+
+// ===== INVENTORY =====
+function invAdd(winId) { alert('إضافة منتج جديد (محاكاة)'); }
+function invImport(winId) { alert('استيراد من Excel (محاكاة)'); }
+function invExport(winId) { alert('تصدير إلى Excel (محاكاة)'); }
+
+// ===== CONVERTER =====
+const convUnits = {
+  'الطول': ['متر','كم','سم','مم','قدم','بوصة','ميل'],
+  'الوزن': ['كجم','جرام','رطل','أونصة','طن'],
+  'درجة الحرارة': ['°C','°F','K'],
+  'السرعة': ['م/ث','كم/س','ميل/س','عقدة'],
+  'البيانات': ['بايت','كيلوبايت','ميجابايت','جيجابايت','تيرابايت']
+};
+const convFactors = {
+  'الطول': { 'متر':1, 'كم':1000, 'سم':0.01, 'مم':0.001, 'قدم':0.3048, 'بوصة':0.0254, 'ميل':1609.34 },
+  'الوزن': { 'كجم':1, 'جرام':0.001, 'رطل':0.453592, 'أونصة':0.0283495, 'طن':1000 },
+  'البيانات': { 'بايت':1, 'كيلوبايت':1024, 'ميجابايت':1048576, 'جيجابايت':1073741824, 'تيرابايت':1099511627776 }
+};
+function updateConv(winId) {
+  const cat = document.getElementById('conv-cat-' + winId).value;
+  const from = document.getElementById('conv-from-' + winId);
+  const to = document.getElementById('conv-to-' + winId);
+  if (from && to) {
+    const opts = convUnits[cat].map(u => `<option>${u}</option>`).join('');
+    from.innerHTML = opts; to.innerHTML = opts;
+  }
+}
+function doConvert(winId) {
+  const cat = document.getElementById('conv-cat-' + winId).value;
+  const val = parseFloat(document.getElementById('conv-in-' + winId)?.value) || 0;
+  const from = document.getElementById('conv-from-' + winId)?.value;
+  const to = document.getElementById('conv-to-' + winId)?.value;
+  const out = document.getElementById('conv-out-' + winId);
+  if (!out || !from || !to) return;
+  let res = 0;
+  if (cat === 'درجة الحرارة') {
+    if (from === '°C' && to === '°F') res = val * 9/5 + 32;
+    else if (from === '°F' && to === '°C') res = (val - 32) * 5/9;
+    else if (from === '°C' && to === 'K') res = val + 273.15;
+    else if (from === 'K' && to === '°C') res = val - 273.15;
+    else res = val;
+  } else {
+    res = val * convFactors[cat][from] / convFactors[cat][to];
+  }
+  out.textContent = res.toFixed(4) + ' ' + to;
+}
+
+// ===== PASSWORD =====
+function genPassword(winId) {
+  const len = parseInt(document.getElementById('pass-len-' + winId)?.value) || 16;
+  const up = document.getElementById('pass-up-' + winId)?.checked;
+  const low = document.getElementById('pass-low-' + winId)?.checked;
+  const num = document.getElementById('pass-num-' + winId)?.checked;
+  const sym = document.getElementById('pass-sym-' + winId)?.checked;
+  let chars = '';
+  if (up) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if (low) chars += 'abcdefghijklmnopqrstuvwxyz';
+  if (num) chars += '0123456789';
+  if (sym) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+  let pass = '';
+  for (let i = 0; i < len; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+  const out = document.getElementById('pass-out-' + winId);
+  if (out) out.textContent = pass;
+}
+
+// ===== QR CODE =====
+function genQR(winId) {
+  const text = document.getElementById('qr-in-' + winId)?.value;
+  if (!text) return;
+  const c = document.getElementById('qr-' + winId);
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  c.width = 250; c.height = 250;
+  c.style.display = 'block';
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 250, 250);
+  ctx.fillStyle = '#000';
+  // Generate pseudo-QR pattern
+  const cellSize = 10;
+  for (let i = 0; i < 25; i++) {
+    for (let j = 0; j < 25; j++) {
+      if (Math.random() > 0.5) ctx.fillRect(i * cellSize, j * cellSize, cellSize, cellSize);
+    }
+  }
+  // Draw finder patterns
+  ctx.fillRect(10, 10, 70, 70); ctx.clearRect(20, 20, 50, 50); ctx.fillRect(30, 30, 30, 30);
+  ctx.fillRect(170, 10, 70, 70); ctx.clearRect(180, 20, 50, 50); ctx.fillRect(190, 30, 30, 30);
+  ctx.fillRect(10, 170, 70, 70); ctx.clearRect(20, 180, 50, 50); ctx.fillRect(30, 190, 30, 30);
+}
+
+// ===== STOPWATCH =====
+let swIntervals = {};
+let swTimes = {};
+function swStart(winId) {
+  if (swIntervals[winId]) return;
+  let s = swTimes[winId] || 0;
+  const disp = document.getElementById('sw-display-' + winId);
+  swIntervals[winId] = setInterval(() => {
+    s++;
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    if (disp) disp.textContent = `${h}:${m}:${sec}`;
+    swTimes[winId] = s;
+  }, 1000);
+}
+function swStop(winId) {
+  clearInterval(swIntervals[winId]); swIntervals[winId] = null;
+}
+function swReset(winId) {
+  swStop(winId); swTimes[winId] = 0;
+  const disp = document.getElementById('sw-display-' + winId);
+  if (disp) disp.textContent = '00:00:00';
+  const laps = document.getElementById('sw-laps-' + winId);
+  if (laps) laps.innerHTML = '';
+}
+
+// ===== GAMES =====
+function openGame(winId, game) {
+  const area = document.getElementById('game-area-' + winId);
+  if (!area) return;
+  if (game === 'snake') {
+    area.innerHTML = `<canvas id="game-canvas-${winId}" width="400" height="400" style="background:#000;border:2px solid #444;border-radius:8px;"></canvas><div style="color:#94a3b8;margin-top:10px;">استخدم الأسهم للتحكم</div><button onclick="startSnakeGame('${winId}')" style="margin-top:10px;padding:10px 20px;background:#22c55e;color:#fff;border:none;border-radius:8px;cursor:pointer;">▶ ابدأ</button>`;
+  }
+  if (game === 'memory') {
+    area.innerHTML = `<div id="mem-game-${winId}" style="display:grid;grid-template-columns:repeat(4,80px);gap:10px;justify-content:center;margin-top:20px;"></div><button onclick="startMemoryGame('${winId}')" style="margin-top:15px;padding:10px 20px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;">▶ ابدأ</button>`;
+  }
+  if (game === 'tictactoe') {
+    area.innerHTML = `<div id="ttt-game-${winId}" style="display:grid;grid-template-columns:repeat(3,100px);gap:5px;justify-content:center;margin-top:20px;"></div><button onclick="startTTTGame('${winId}')" style="margin-top:15px;padding:10px 20px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;">▶ ابدأ</button>`;
+  }
+  if (game === 'chess') {
+    area.innerHTML = `<div id="chess-game-${winId}" style="display:grid;grid-template-columns:repeat(8,45px);gap:1px;justify-content:center;margin-top:20px;border:2px solid #444;"></div><button onclick="startChessGame('${winId}')" style="margin-top:15px;padding:10px 20px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;">▶ ابدأ</button>`;
+  }
+}
+
+// Snake Game
+function startSnakeGame(winId) {
+  const c = document.getElementById('game-canvas-' + winId);
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const gs = 20, tc = 20;
+  let snake = [{x:10,y:10}], apple = {x:15,y:15}, vel = {x:0,y:0}, score = 0;
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' && vel.y !== 1) vel = {x:0,y:-1};
+    if (e.key === 'ArrowDown' && vel.y !== -1) vel = {x:0,y:1};
+    if (e.key === 'ArrowLeft' && vel.x !== 1) vel = {x:-1,y:0};
+    if (e.key === 'ArrowRight' && vel.x !== -1) vel = {x:1,y:0};
+  });
+
+  const gameInt = setInterval(() => {
+    const nx = snake[0].x + vel.x, ny = snake[0].y + vel.y;
+    if (nx < 0 || nx >= tc || ny < 0 || ny >= tc || snake.some(s => s.x === nx && s.y === ny)) {
+      clearInterval(gameInt);
+      alert('انتهت اللعبة! النقاط: ' + score);
+      return;
+    }
+    snake.unshift({x:nx,y:ny});
+    if (nx === apple.x && ny === apple.y) { score += 10; apple = {x:Math.floor(Math.random()*tc),y:Math.floor(Math.random()*tc)}; }
+    else { snake.pop(); }
+    ctx.fillStyle = '#000'; ctx.fillRect(0,0,400,400);
+    ctx.fillStyle = '#0f0'; snake.forEach(s => ctx.fillRect(s.x*gs,s.y*gs,gs-2,gs-2));
+    ctx.fillStyle = '#f00'; ctx.fillRect(apple.x*gs,apple.y*gs,gs-2,gs-2);
+  }, 100);
+}
+
+// Memory Game
+function startMemoryGame(winId) {
+  const board = document.getElementById('mem-game-' + winId);
+  if (!board) return;
+  const emojis = ['🍎','🍌','🍇','🍉','🍒','🍓','🍍','🥝'];
+  const cards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+  let flipped = [], matched = [];
+  board.innerHTML = cards.map((c, i) => `<div id="mem-card-${winId}-${i}" onclick="flipMemCard('${winId}',${i},'${c}')" style="width:80px;height:80px;background:#e95420;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;border-radius:8px;">?</div>`).join('');
+  window['memCards_' + winId] = cards;
+  window['memFlipped_' + winId] = flipped;
+  window['memMatched_' + winId] = matched;
+}
+function flipMemCard(winId, i, c) {
+  const cards = window['memCards_' + winId];
+  let flipped = window['memFlipped_' + winId];
+  let matched = window['memMatched_' + winId];
+  if (flipped.includes(i) || matched.includes(i) || flipped.length >= 2) return;
+  document.getElementById('mem-card-' + winId + '-' + i).textContent = c;
+  document.getElementById('mem-card-' + winId + '-' + i).style.background = '#334155';
+  flipped.push(i);
+  if (flipped.length === 2) {
+    setTimeout(() => {
+      if (cards[flipped[0]] === cards[flipped[1]]) {
+        matched.push(...flipped);
+        flipped.forEach(idx => {
+          document.getElementById('mem-card-' + winId + '-' + idx).style.background = '#22c55e';
+        });
+      } else {
+        flipped.forEach(idx => {
+          document.getElementById('mem-card-' + winId + '-' + idx).textContent = '?';
+          document.getElementById('mem-card-' + winId + '-' + idx).style.background = '#e95420';
+        });
+      }
+      window['memFlipped_' + winId] = [];
+      if (matched.length === cards.length) setTimeout(() => alert('🎉 فزت!'), 300);
+    }, 800);
+  }
+}
+
+// Tic Tac Toe
+function startTTTGame(winId) {
+  const board = document.getElementById('ttt-game-' + winId);
+  if (!board) return;
+  let state = Array(9).fill(''), turn = 'X';
+  window['tttState_' + winId] = state;
+  window['tttTurn_' + winId] = turn;
+  renderTTT(winId);
+}
+function renderTTT(winId) {
+  const board = document.getElementById('ttt-game-' + winId);
+  const state = window['tttState_' + winId];
+  if (!board || !state) return;
+  board.innerHTML = state.map((c, i) => `<div onclick="tttClick('${winId}',${i})" style="width:100px;height:100px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:48px;cursor:pointer;color:${c==='X'?'#e95420':'#3498db'};">${c}</div>`).join('');
+}
+function tttClick(winId, i) {
+  const state = window['tttState_' + winId];
+  let turn = window['tttTurn_' + winId];
+  if (!state || state[i] || checkTTTWin(state)) return;
+  state[i] = turn;
+  turn = turn === 'X' ? 'O' : 'X';
+  window['tttTurn_' + winId] = turn;
+  renderTTT(winId);
+  const w = checkTTTWin(state);
+  if (w) setTimeout(() => alert(w === 'draw' ? 'تعادل!' : w + ' فاز!'), 100);
+}
+function checkTTTWin(b) {
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for (const [a,b1,c] of wins) if (b[a] && b[a] === b[b1] && b[a] === b[c]) return b[a];
+  if (b.every(c => c)) return 'draw';
+  return null;
+}
+
+// Chess
+function startChessGame(winId) {
+  const board = document.getElementById('chess-game-' + winId);
+  if (!board) return;
+  const pieces = { 'r':'♜','n':'♞','b':'♝','q':'♛','k':'♚','p':'♟','R':'♖','N':'♘','B':'♗','Q':'♕','K':'♔','P':'♙' };
+  const initBoard = ['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'];
+  window['chessBoard_' + winId] = initBoard;
+  window['chessPieces_' + winId] = pieces;
+  renderChess(winId);
+}
+function renderChess(winId) {
+  const board = document.getElementById('chess-game-' + winId);
+  const b = window['chessBoard_' + winId];
+  const p = window['chessPieces_' + winId];
+  if (!board || !b) return;
+  board.innerHTML = '';
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const ch = b[r][c];
+      const isDark = (r + c) % 2 === 1;
+      const div = document.createElement('div');
+      div.style = `width:45px;height:45px;background:${isDark ? '#769656' : '#eeeed2'};display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;`;
+      div.textContent = p[ch] || '';
+      board.appendChild(div);
+    }
+  }
+}
+
+// ===== AUTO-LOGIN IF SESSION EXISTS =====
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('mesterx_tenant');
+  const savedPlan = localStorage.getItem('mesterx_plan');
+  const savedRole = localStorage.getItem('mesterx_role');
+  const savedFlags = localStorage.getItem('mesterx_flags');
+
+  if (saved) {
+    currentTenant = JSON.parse(saved);
+    currentPlan = savedPlan || 'starter';
+    currentRole = savedRole || 'employee';
+    if (savedFlags) featureFlags = JSON.parse(savedFlags);
+    else initFlags();
+    currentPhase = PLANS[currentPlan].maxPhase;
+
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('desktop').style.display = 'block';
+    document.getElementById('tenant-badge').textContent = 'شركة: ' + currentTenant.name;
+    document.getElementById('plan-badge').textContent = PLANS[currentPlan].name;
+    document.getElementById('plan-badge').style.color = PLANS[currentPlan].color;
+    document.getElementById('role-badge').textContent = ROLES[currentRole].name;
+    document.getElementById('phase-badge').textContent = 'المرحلة ' + currentPhase + ': ' + PHASES[currentPhase].name;
+    init();
+  }
+});
+
+// ===== LOGOUT =====
+function logout() {
+  if (!confirm('هل تريد تسجيل الخروج؟ سيتم حفظ البيانات محلياً.')) return;
+  // Clear session but keep data
+  currentTenant = null;
+  currentPlan = 'starter';
+  currentRole = 'employee';
+  // Close all windows
+  Object.keys(windows).forEach(id => {
+    if (windows[id] && windows[id].element) windows[id].element.remove();
+  });
+  windows = {};
+  windowCount = 0;
+  activeWindow = null;
+  // Hide desktop, show login
+  document.getElementById('desktop').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('start-menu').classList.remove('show');
+}
+
+// ===== RESET PASSWORD =====
+function showResetPassword() {
+  const email = prompt('أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور:');
+  if (!email) return;
+
+  // Check if email exists in stored tenants
+  const stored = localStorage.getItem('mesterx_tenant');
+  if (stored) {
+    const tenant = JSON.parse(stored);
+    if (tenant.email === email) {
+      const newPass = generateTempPassword();
+      alert('✓ تم إرسال رابط إعادة التعيين!\n\n(محاكاة) كلمة مرور مؤقتة: ' + newPass + '\n\nفي النظام الحقيقي، سيتم إرسال بريد إلكتروني برابط إعادة التعيين.');
+    } else {
+      alert('✗ البريد الإلكتروني غير مسجل');
+    }
+  } else {
+    alert('لا يوجد حساب مسجل محلياً');
+  }
+}
+
+function generateTempPassword() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  let pass = '';
+  for (let i = 0; i < 10; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+  return pass;
+}
+
+// ===== PROFILE MANAGEMENT =====
+function openProfile() {
+  const winId = 'profile-' + Date.now();
+  const desktop = document.getElementById('desktop');
+
+  const win = document.createElement('div');
+  win.className = 'window';
+  win.id = winId;
+  win.style.width = '500px';
+  win.style.height = '600px';
+  win.style.right = '100px';
+  win.style.top = '50px';
+  win.style.zIndex = ++zIndex;
+
+  const tenant = currentTenant || { name: '', email: '' };
+  const plan = PLANS[currentPlan];
+  const role = ROLES[currentRole];
+
+  win.innerHTML = `
+    <div class="window-header" onmousedown="startDrag(event,'${winId}')">
+      <span style="color:#e95420">👤</span>
+      <span class="window-title">الملف الشخصي</span>
+      <div class="window-controls">
+        <button class="win-btn win-min" onclick="minimizeWindow('${winId}')"></button>
+        <button class="win-btn win-max" onclick="maximizeWindow('${winId}')"></button>
+        <button class="win-btn win-close" onclick="closeWindow('${winId}')"></button>
+      </div>
+    </div>
+    <div class="window-content" style="padding:25px;">
+      <div style="text-align:center;margin-bottom:25px;">
+        <div style="width:80px;height:80px;background:#e95420;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 15px;">👤</div>
+        <h3 style="color:#fff;margin-bottom:5px;">${tenant.name || 'مستخدم'}</h3>
+        <span style="color:#94a3b8;font-size:13px;">${tenant.email || ''}</span>
+      </div>
+
+      <div style="background:rgba(255,255,255,.05);padding:20px;border-radius:12px;margin-bottom:20px;">
+        <h4 style="color:#e95420;margin-bottom:15px;">📋 معلومات الحساب</h4>
+        <div class="form-group"><label>اسم الشركة</label><input type="text" id="prof-name-${winId}" value="${tenant.name || ''}"></div>
+        <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="prof-email-${winId}" value="${tenant.email || ''}"></div>
+        <div class="form-group"><label>الهاتف</label><input type="text" id="prof-phone-${winId}" placeholder="+20 100 123 4567"></div>
+        <div class="form-group"><label>العنوان</label><input type="text" id="prof-addr-${winId}" placeholder="القاهرة، مصر"></div>
+      </div>
+
+      <div style="background:rgba(255,255,255,.05);padding:20px;border-radius:12px;margin-bottom:20px;">
+        <h4 style="color:#e95420;margin-bottom:15px;">💳 معلومات الاشتراك</h4>
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <span style="color:#94a3b8;">الخطة:</span>
+          <span style="color:#fff;font-weight:bold;">${plan.name}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <span style="color:#94a3b8;">العمولة:</span>
+          <span style="color:#e95420;font-weight:bold;">${(plan.commission * 100).toFixed(0)}%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <span style="color:#94a3b8;">الدور:</span>
+          <span style="color:#fff;">${role.name}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:#94a3b8;">المراحل المتاحة:</span>
+          <span style="color:#22c55e;">حتى المرحلة ${plan.maxPhase}</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <button onclick="saveProfile('${winId}')" style="flex:1;padding:12px;background:#22c55e;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;">💾 حفظ التغييرات</button>
+        <button onclick="changePassword('${winId}')" style="flex:1;padding:12px;background:#e95420;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;">🔒 تغيير كلمة المرور</button>
+      </div>
+    </div>
+  `;
+
+  desktop.appendChild(win);
+  windows[winId] = { element: win, appId: 'profile', minimized: false };
+  activeWindow = winId;
+  updateTaskbar();
+
+  win.addEventListener('mousedown', () => {
+    win.style.zIndex = ++zIndex;
+    activeWindow = winId;
+    updateTaskbar();
+  });
+}
+
+function saveProfile(winId) {
+  const name = document.getElementById('prof-name-' + winId)?.value;
+  const email = document.getElementById('prof-email-' + winId)?.value;
+
+  if (currentTenant) {
+    currentTenant.name = name || currentTenant.name;
+    currentTenant.email = email || currentTenant.email;
+    localStorage.setItem('mesterx_tenant', JSON.stringify(currentTenant));
+    document.getElementById('tenant-badge').textContent = 'شركة: ' + currentTenant.name;
+  }
+  alert('✓ تم حفظ الملف الشخصي');
+}
+
+function changePassword(winId) {
+  const current = prompt('أدخل كلمة المرور الحالية:');
+  if (!current) return;
+
+  const newPass = prompt('أدخل كلمة المرور الجديدة (8 أحرف على الأقل):');
+  if (!newPass || newPass.length < 8) {
+    alert('✗ كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+    return;
+  }
+
+  const confirm = prompt('أكد كلمة المرور الجديدة:');
+  if (newPass !== confirm) {
+    alert('✗ كلمتا المرور غير متطابقتين');
+    return;
+  }
+
+  // Store hashed (simulated)
+  localStorage.setItem('mesterx_password_hash', btoa(newPass));
+  alert('✓ تم تغيير كلمة المرور بنجاح');
+}
+
+// ===== SESSION MANAGEMENT =====
+function checkSession() {
+  const lastActive = localStorage.getItem('mesterx_last_active');
+  if (lastActive) {
+    const diff = Date.now() - parseInt(lastActive);
+    const hours = diff / (1000 * 60 * 60);
+    if (hours > 24) {
+      alert('انتهت الجلسة لعدم النشاط. يرجى تسجيل الدخول مرة أخرى.');
+      logout();
+      return false;
+    }
+  }
+  localStorage.setItem('mesterx_last_active', Date.now().toString());
+  return true;
+}
+
+// Update last active on interactions
+document.addEventListener('click', () => {
+  if (currentTenant) {
+    localStorage.setItem('mesterx_last_active', Date.now().toString());
+  }
+});
+
+// Session check every 5 minutes
+setInterval(() => {
+  if (currentTenant) checkSession();
+}, 300000);
+
+// ===== ENHANCED LOGIN SCREEN =====
+function enhanceLoginScreen() {
+  const loginBox = document.querySelector('.login-box');
+  if (!loginBox) return;
+
+  // Add forgot password link
+  const forgotLink = document.createElement('div');
+  forgotLink.style = 'margin-top:15px;color:#94a3b8;font-size:13px;';
+  forgotLink.innerHTML = `<a href="#" onclick="showResetPassword();return false;" style="color:#e95420;text-decoration:none;">🔒 نسيت كلمة المرور؟</a>`;
+  loginBox.appendChild(forgotLink);
+
+  // Add remember me checkbox
+  const rememberDiv = document.createElement('div');
+  rememberDiv.style = 'display:flex;align-items:center;gap:8px;margin:15px 0;color:#94a3b8;font-size:13px;';
+  rememberDiv.innerHTML = `<input type="checkbox" id="remember-me" style="width:auto;"><label for="remember-me">تذكرني على هذا الجهاز</label>`;
+  loginBox.insertBefore(rememberDiv, loginBox.querySelector('button'));
+}
+
+// ===== TASKBAR PROFILE BUTTON =====
+function addProfileButton() {
+  const taskbar = document.getElementById('taskbar');
+  if (!taskbar) return;
+
+  // Insert before clock
+  const clock = document.getElementById('clock');
+  const profileBtn = document.createElement('div');
+  profileBtn.style = 'display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;color:#fff;font-size:13px;border-left:1px solid rgba(255,255,255,.2);';
+  profileBtn.innerHTML = `👤 <span id="profile-name">${currentTenant?.name?.split(' ')[0] || 'مستخدم'}</span>`;
+  profileBtn.onclick = () => {
+    // Show dropdown
+    const dropdown = document.createElement('div');
+    dropdown.style = 'position:fixed;bottom:55px;right:200px;background:rgba(15,23,42,.98);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;z-index:10001;min-width:180px;box-shadow:0 10px 40px rgba(0,0,0,.5);';
+    dropdown.innerHTML = `
+      <div onclick="openProfile();this.parentElement.remove();" style="padding:10px;color:#e2e8f0;cursor:pointer;border-radius:6px;" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">👤 الملف الشخصي</div>
+      <div onclick="showSettingTab(Object.keys(windows).find(k=>windows[k].appId==='settings')||'','general');this.parentElement.remove();" style="padding:10px;color:#e2e8f0;cursor:pointer;border-radius:6px;" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">⚙️ الإعدادات</div>
+      <div style="border-top:1px solid rgba(255,255,255,.1);margin:5px 0;"></div>
+      <div onclick="logout();this.parentElement.remove();" style="padding:10px;color:#ef4444;cursor:pointer;border-radius:6px;" onmouseover="this.style.background='rgba(239,68,68,.1)'" onmouseout="this.style.background='transparent'">🚪 تسجيل الخروج</div>
+    `;
+    document.body.appendChild(dropdown);
+
+    // Close on outside click
+    setTimeout(() => {
+      document.addEventListener('click', function closeDropdown(e) {
+        if (!dropdown.contains(e.target)) {
+          dropdown.remove();
+          document.removeEventListener('click', closeDropdown);
+        }
+      });
+    }, 10);
+  };
+
+  taskbar.insertBefore(profileBtn, clock);
+}
+
+// Override init to add new features
+const originalInit = init;
+init = function() {
+  originalInit();
+  enhanceLoginScreen();
+  if (currentTenant) addProfileButton();
+};
+// Override doLogin to add profile button
+const originalDoLogin = doLogin;
+doLogin = function() {
+  originalDoLogin();
+  addProfileButton();
+  localStorage.setItem('mesterx_last_active', Date.now().toString());
+};
+
+// Auto-restore session on page load
+window.addEventListener('DOMContentLoaded', function() {
+  restoreSession();
+});
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    restoreSession();
+  });
+} else {
+  restoreSession();
+};
+</script>
+
+
+</body></html>
